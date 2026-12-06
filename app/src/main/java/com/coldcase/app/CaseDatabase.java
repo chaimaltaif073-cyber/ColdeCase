@@ -15,9 +15,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
                 BoardTask.class,
                 BoardPhoto.class,
                 Evidence.class,
-                Suspect.class
+                Suspect.class,
+                Witness.class,
+                User.class,
+                Report.class
         },
-        version = 6,
+        version = 9,
         exportSchema = false
 )
 public abstract class CaseDatabase extends RoomDatabase {
@@ -29,6 +32,9 @@ public abstract class CaseDatabase extends RoomDatabase {
     public abstract BoardPhotoDao boardPhotoDao();
     public abstract EvidenceDao evidenceDao();
     public abstract SuspectDao suspectDao();
+    public abstract WitnessDao witnessDao();
+    public abstract UserDao userDao();
+    public abstract ReportDao reportDao();
 
     private static final Migration MIGRATION_1_2 =
             new Migration(1, 2) {
@@ -122,6 +128,59 @@ public abstract class CaseDatabase extends RoomDatabase {
                 }
             };
 
+    private static final Migration MIGRATION_6_7 =
+            new Migration(6, 7) {
+                @Override
+                public void migrate(SupportSQLiteDatabase database) {
+                    database.execSQL(
+                            "CREATE TABLE IF NOT EXISTS `witnesses` (" +
+                                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                                    "`caseId` INTEGER NOT NULL, " +
+                                    "`name` TEXT, " +
+                                    "`age` INTEGER NOT NULL, " +
+                                    "`contact` TEXT, " +
+                                    "`statement` TEXT, " +
+                                    "`reliability` TEXT, " +
+                                    "`interviewDate` TEXT, " +
+                                    "`createdAt` INTEGER NOT NULL)"
+                    );
+                }
+            };
+
+    private static final Migration MIGRATION_7_8 =
+            new Migration(7, 8) {
+                @Override
+                public void migrate(SupportSQLiteDatabase database) {
+                    database.execSQL(
+                            "CREATE TABLE IF NOT EXISTS `users` (" +
+                                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                                    "`fullName` TEXT, " +
+                                    "`matricule` TEXT, " +
+                                    "`password` TEXT, " +
+                                    "`createdAt` INTEGER NOT NULL)"
+                    );
+                }
+            };
+
+    private static final Migration MIGRATION_8_9 =
+            new Migration(8, 9) {
+                @Override
+                public void migrate(SupportSQLiteDatabase database) {
+                    database.execSQL(
+                            "CREATE TABLE IF NOT EXISTS `reports` (" +
+                                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                                    "`caseId` INTEGER NOT NULL, " +
+                                    "`title` TEXT, " +
+                                    "`investigator` TEXT, " +
+                                    "`reportType` TEXT, " +
+                                    "`date` TEXT, " +
+                                    "`content` TEXT, " +
+                                    "`status` TEXT, " +
+                                    "`createdAt` INTEGER NOT NULL)"
+                    );
+                }
+            };
+
     public static CaseDatabase getDatabase(Context context) {
 
         if (INSTANCE == null) {
@@ -137,7 +196,10 @@ public abstract class CaseDatabase extends RoomDatabase {
                                     MIGRATION_2_3,
                                     MIGRATION_3_4,
                                     MIGRATION_4_5,
-                                    MIGRATION_5_6
+                                    MIGRATION_5_6,
+                                    MIGRATION_6_7,
+                                    MIGRATION_7_8,
+                                    MIGRATION_8_9
                             )
                             .fallbackToDestructiveMigration()
                             .build();

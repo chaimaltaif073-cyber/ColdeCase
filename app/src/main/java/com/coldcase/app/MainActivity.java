@@ -48,6 +48,30 @@ public class MainActivity extends AppCompatActivity {
         caseAdapter = new CaseAdapter(new ArrayList<>(), this::openCaseDetails);
         recentCasesRecyclerView.setAdapter(caseAdapter);
 
+        // Agent Badge Info
+        TextView currentAgentBadge = findViewById(R.id.currentAgentBadge);
+        android.content.SharedPreferences prefs = getSharedPreferences(
+                LoginActivity.PREFS_NAME,
+                MODE_PRIVATE
+        );
+        String matricule = prefs.getString(LoginActivity.KEY_CURRENT_MATRICULE, "AGENT");
+        if (currentAgentBadge != null) {
+            currentAgentBadge.setText("Agent connecté: " + matricule);
+        }
+
+        // Settings & Logout listeners
+        View settingsBtn = findViewById(R.id.settingsButton);
+        if (settingsBtn != null) {
+            settingsBtn.setOnClickListener(v -> {
+                startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+            });
+        }
+
+        View logoutBtn = findViewById(R.id.logoutButton);
+        if (logoutBtn != null) {
+            logoutBtn.setOnClickListener(v -> performLogout());
+        }
+
         // Quick action listeners
         findViewById(R.id.cardBrowseCases)
                 .setOnClickListener(v -> openCasesList());
@@ -76,6 +100,18 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = new Intent(MainActivity.this, CaseDetailsActivity.class);
         intent.putExtra("CASE_ID", item.getId());
         startActivity(intent);
+    }
+
+    private void performLogout() {
+        getSharedPreferences(LoginActivity.PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putBoolean(LoginActivity.KEY_IS_LOGGED_IN, false)
+                .apply();
+
+        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void loadDashboardData() {

@@ -1,282 +1,319 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#171B22"
-    android:fillViewport="true">
+    android:background="#171B22">
 
-    <LinearLayout
+    <!-- FULLSCREEN BACKGROUND WATERMARK -->
+    <ImageView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="22dp">
+        android:layout_height="match_parent"
+        android:alpha="0.12"
+        android:contentDescription="Police Department Badge Watermark"
+        android:scaleType="centerCrop"
+        android:src="@drawable/police_badge" />
 
-        <TextView
-            android:id="@+id/detailsBackButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:gravity="center_vertical"
-            android:text="‹  BACK TO CASES"
-            android:textColor="#91B7DB"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:clickable="true"
-            android:focusable="true"/>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="INVESTIGATION RECORD"
-            android:textColor="#91B7DB"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:layout_marginTop="22dp"/>
+            android:orientation="vertical"
+            android:padding="22dp">
 
-        <TextView
-            android:id="@+id/detailCaseNumber"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="CC-000000"
-            android:textColor="#91B7DB"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:layout_marginTop="10dp"/>
+            <TextView
+                android:id="@+id/detailsBackButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:text="‹  BACK TO CASES"
+                android:textColor="#91B7DB"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/detailCaseTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Investigation title"
-            android:textColor="#FFFFFF"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="24dp"/>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="#252D38"
-            app:cardCornerRadius="14dp"
-            app:strokeColor="#39495B"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="18dp">
+                android:layout_marginTop="22dp"
+                android:text="INVESTIGATION RECORD"
+                android:textColor="#91B7DB"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="CASE OVERVIEW"
-                    android:textColor="#91B7DB"
-                    android:textSize="12sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Category"
-                    android:textColor="#AAB7C6"
-                    android:textSize="12sp"
-                    android:layout_marginTop="18dp"/>
-
-                <TextView
-                    android:id="@+id/detailCategory"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Category value"
-                    android:textColor="#FFFFFF"
-                    android:textSize="16sp"
-                    android:layout_marginTop="5dp"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Location"
-                    android:textColor="#AAB7C6"
-                    android:textSize="12sp"
-                    android:layout_marginTop="18dp"/>
-
-                <TextView
-                    android:id="@+id/detailLocation"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Location value"
-                    android:textColor="#FFFFFF"
-                    android:textSize="16sp"
-                    android:layout_marginTop="5dp"/>
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="#252D38"
-            app:cardCornerRadius="14dp"
-            app:strokeColor="#39495B"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
+            <TextView
+                android:id="@+id/detailCaseNumber"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="18dp">
+                android:layout_marginTop="10dp"
+                android:text="CC-000000"
+                android:textColor="#91B7DB"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="CASE STATUS"
-                    android:textColor="#91B7DB"
-                    android:textSize="12sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Status"
-                    android:textColor="#AAB7C6"
-                    android:textSize="12sp"
-                    android:layout_marginTop="18dp"/>
-
-                <TextView
-                    android:id="@+id/detailStatus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Active"
-                    android:textColor="#FFFFFF"
-                    android:textSize="16sp"
-                    android:layout_marginTop="5dp"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Priority"
-                    android:textColor="#AAB7C6"
-                    android:textSize="12sp"
-                    android:layout_marginTop="18dp"/>
-
-                <TextView
-                    android:id="@+id/detailPriority"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Medium"
-                    android:textColor="#D6A3A3"
-                    android:textSize="16sp"
-                    android:layout_marginTop="5dp"/>
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="#252D38"
-            app:cardCornerRadius="14dp"
-            app:strokeColor="#39495B"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
+            <TextView
+                android:id="@+id/detailCaseTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="18dp">
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="24dp"
+                android:text="Investigation title"
+                android:textColor="#FFFFFF"
+                android:textSize="28sp"
+                android:textStyle="bold" />
 
-                <TextView
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="#252D38"
+                app:cardCornerRadius="14dp"
+                app:strokeColor="#39495B"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="DESCRIPTION"
-                    android:textColor="#91B7DB"
-                    android:textSize="12sp"
-                    android:textStyle="bold"/>
+                    android:orientation="vertical"
+                    android:padding="18dp">
 
-                <TextView
-                    android:id="@+id/detailDescription"
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="CASE OVERVIEW"
+                        android:textColor="#91B7DB"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:text="Category"
+                        android:textColor="#AAB7C6"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/detailCategory"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Category value"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:text="Location"
+                        android:textColor="#AAB7C6"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/detailLocation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Location value"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="#252D38"
+                app:cardCornerRadius="14dp"
+                app:strokeColor="#39495B"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Case description"
-                    android:textColor="#E0E5EB"
-                    android:textSize="14sp"
-                    android:lineSpacingExtra="5dp"
-                    android:layout_marginTop="14dp"/>
+                    android:orientation="vertical"
+                    android:padding="18dp">
 
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="CASE STATUS"
+                        android:textColor="#91B7DB"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="DATE CREATED"
-            android:textColor="#91B7DB"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:layout_marginTop="8dp"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:text="Status"
+                        android:textColor="#AAB7C6"
+                        android:textSize="12sp" />
 
-        <TextView
-            android:id="@+id/detailCreatedAt"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Date"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="28dp"/>
+                    <TextView
+                        android:id="@+id/detailStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Active"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/editCaseButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="EDIT CASE"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#8D3544"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="20dp"
-            app:cornerRadius="12dp"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:text="Priority"
+                        android:textColor="#AAB7C6"
+                        android:textSize="12sp" />
 
+                    <TextView
+                        android:id="@+id/detailPriority"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Medium"
+                        android:textColor="#D6A3A3"
+                        android:textSize="16sp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/openInvestigationBoardButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="OPEN INVESTIGATION BOARD"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#526B85"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="24dp"
-            app:cornerRadius="12dp"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/openEvidenceButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="MANAGE EVIDENCE"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#8D3544"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="12dp"
-            app:cornerRadius="12dp" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="#252D38"
+                app:cardCornerRadius="14dp"
+                app:strokeColor="#39495B"
+                app:strokeWidth="1dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/openSuspectsButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="MANAGE SUSPECTS"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#526B85"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="24dp"
-            app:cornerRadius="12dp" />
-    </LinearLayout>
-</ScrollView>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="DESCRIPTION"
+                        android:textColor="#91B7DB"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/detailDescription"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:lineSpacingExtra="5dp"
+                        android:text="Case description"
+                        android:textColor="#E0E5EB"
+                        android:textSize="14sp" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="DATE CREATED"
+                android:textColor="#91B7DB"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/detailCreatedAt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="28dp"
+                android:text="Date"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/editCaseButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="20dp"
+                android:backgroundTint="#8D3544"
+                android:text="EDIT CASE"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/openInvestigationBoardButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="24dp"
+                android:backgroundTint="#526B85"
+                android:text="OPEN INVESTIGATION BOARD"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/openEvidenceButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="12dp"
+                android:backgroundTint="#8D3544"
+                android:text="MANAGE EVIDENCE"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/openSuspectsButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="12dp"
+                android:backgroundTint="#526B85"
+                android:text="MANAGE SUSPECTS"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/openWitnessesButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="12dp"
+                android:backgroundTint="#8D3544"
+                android:text="MANAGE WITNESSES"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/openReportsButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="24dp"
+                android:backgroundTint="#526B85"
+                android:text="INVESTIGATION REPORTS &amp; PDF EXPORT"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
+    </ScrollView>
+
+</FrameLayout>

@@ -114,6 +114,32 @@ public class CaseDetailsActivity extends AppCompatActivity {
                     intent.putExtra("CASE_ID", caseId);
                     startActivity(intent);
                 });
+
+        // Open witnesses management
+        findViewById(R.id.openWitnessesButton)
+                .setOnClickListener(v -> {
+
+                    Intent intent = new Intent(
+                            CaseDetailsActivity.this,
+                            WitnessesActivity.class
+                    );
+
+                    intent.putExtra("CASE_ID", caseId);
+                    startActivity(intent);
+                });
+
+        // Open reports management
+        findViewById(R.id.openReportsButton)
+                .setOnClickListener(v -> {
+
+                    Intent intent = new Intent(
+                            CaseDetailsActivity.this,
+                            ReportsActivity.class
+                    );
+
+                    intent.putExtra("CASE_ID", caseId);
+                    startActivity(intent);
+                });
     }
 
     // Load case information from Room database

@@ -5,15 +5,14 @@
     android:layout_height="match_parent"
     android:background="#101722">
 
-    <!-- BACKGROUND WATERMARK EMBLEM -->
+    <!-- BACKGROUND WATERMARK EMBLEM (FULLSCREEN) -->
     <ImageView
-        android:layout_width="340dp"
-        android:layout_height="440dp"
-        android:layout_gravity="center"
-        android:alpha="0.08"
-        android:contentDescription="Tunisian National Emblem Watermark"
-        android:scaleType="fitCenter"
-        android:src="@drawable/tunisia_emblem" />
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.12"
+        android:contentDescription="Police Department Badge Watermark"
+        android:scaleType="centerCrop"
+        android:src="@drawable/police_badge" />
 
     <!-- MAIN DASHBOARD CONTAINER -->
     <LinearLayout
@@ -61,9 +60,9 @@
                             android:layout_width="54dp"
                             android:layout_height="64dp"
                             android:layout_marginEnd="14dp"
-                            android:contentDescription="Emblem"
+                            android:contentDescription="Badge"
                             android:scaleType="fitCenter"
-                            android:src="@drawable/tunisia_emblem" />
+                            android:src="@drawable/police_badge" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -90,14 +89,44 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/currentAgentBadge"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="National ColdCase Central Registry"
+                                android:text="Agent connecté: MATRICULE"
                                 android:textColor="#AAB7C7"
                                 android:textSize="12sp" />
 
                         </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/settingsButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:gravity="center"
+                            android:layout_marginEnd="6dp"
+                            android:paddingHorizontal="10dp"
+                            android:background="#2E3A4A"
+                            android:text="⚙ Paramètres"
+                            android:textColor="#D7B878"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:clickable="true"
+                            android:focusable="true" />
+
+                        <TextView
+                            android:id="@+id/logoutButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:gravity="center"
+                            android:paddingHorizontal="10dp"
+                            android:background="#2E3A4A"
+                            android:text="Quitter"
+                            android:textColor="#E06D7A"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:clickable="true"
+                            android:focusable="true" />
 
                     </LinearLayout>
 
