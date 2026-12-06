@@ -1,13 +1,18 @@
 package com.coldcase.app;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.navigation.NavigationView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +21,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity {
+
+    private DrawerLayout drawerLayout;
+    private NavigationView navigationView;
 
     private TextView totalCasesText;
     private TextView activeCasesText;
@@ -27,13 +35,15 @@ public class MainActivity extends AppCompatActivity {
 
     private CaseAdapter caseAdapter;
 
-    private final ExecutorService executor =
-            Executors.newSingleThreadExecutor();
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        drawerLayout = findViewById(R.id.drawerLayout);
+        navigationView = findViewById(R.id.navigationView);
 
         // Bind layout views
         totalCasesText = findViewById(R.id.totalCases);
@@ -48,42 +58,59 @@ public class MainActivity extends AppCompatActivity {
         caseAdapter = new CaseAdapter(new ArrayList<>(), this::openCaseDetails);
         recentCasesRecyclerView.setAdapter(caseAdapter);
 
-        // Agent Badge Info
-        TextView currentAgentBadge = findViewById(R.id.currentAgentBadge);
-        android.content.SharedPreferences prefs = getSharedPreferences(
-                LoginActivity.PREFS_NAME,
-                MODE_PRIVATE
-        );
-        String matricule = prefs.getString(LoginActivity.KEY_CURRENT_MATRICULE, "AGENT");
-        if (currentAgentBadge != null) {
-            currentAgentBadge.setText("Agent connecté: " + matricule);
+        // 3-Line Menu Button (☰)
+        View menuBtn = findViewById(R.id.menuButton);
+        if (menuBtn != null) {
+            menuBtn.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
         }
 
-        // Settings & Logout listeners
-        View settingsBtn = findViewById(R.id.settingsButton);
-        if (settingsBtn != null) {
-            settingsBtn.setOnClickListener(v -> {
+        // Navigation Drawer Item Listener
+        navigationView.setNavigationItemSelectedListener(item -> {
+            int id = item.getItemId();
+
+            if (id == R.id.nav_dashboard) {
+                drawerLayout.closeDrawer(GravityCompat.START);
+            } else if (id == R.id.nav_cases) {
+                drawerLayout.closeDrawer(GravityCompat.START);
+                openCasesList();
+            } else if (id == R.id.nav_settings) {
+                drawerLayout.closeDrawer(GravityCompat.START);
                 startActivity(new Intent(MainActivity.this, SettingsActivity.class));
-            });
-        }
+            } else if (id == R.id.nav_logout) {
+                drawerLayout.closeDrawer(GravityCompat.START);
+                performLogout();
+            }
 
-        View logoutBtn = findViewById(R.id.logoutButton);
-        if (logoutBtn != null) {
-            logoutBtn.setOnClickListener(v -> performLogout());
-        }
+            return true;
+        });
 
         // Quick action listeners
-        findViewById(R.id.cardBrowseCases)
-                .setOnClickListener(v -> openCasesList());
+        findViewById(R.id.cardBrowseCases).setOnClickListener(v -> openCasesList());
+        findViewById(R.id.cardNewCase).setOnClickListener(v -> openNewCase());
+        findViewById(R.id.viewAllCasesButton).setOnClickListener(v -> openCasesList());
+        findViewById(R.id.createFirstCaseButton).setOnClickListener(v -> openNewCase());
 
-        findViewById(R.id.cardNewCase)
-                .setOnClickListener(v -> openNewCase());
+        updateAgentInfo();
+    }
 
-        findViewById(R.id.viewAllCasesButton)
-                .setOnClickListener(v -> openCasesList());
+    private void updateAgentInfo() {
+        SharedPreferences prefs = getSharedPreferences(LoginActivity.PREFS_NAME, MODE_PRIVATE);
+        String matricule = prefs.getString(LoginActivity.KEY_CURRENT_MATRICULE, "AGENT");
+        String name = prefs.getString(LoginActivity.KEY_CURRENT_NAME, "Agent Principal");
 
-        findViewById(R.id.createFirstCaseButton)
-                .setOnClickListener(v -> openNewCase());
+        TextView currentAgentBadge = findViewById(R.id.currentAgentBadge);
+        if (currentAgentBadge != null) {
+            currentAgentBadge.setText("Agent Badge: " + matricule);
+        }
+
+        View headerView = navigationView.getHeaderView(0);
+        if (headerView != null) {
+            TextView navName = headerView.findViewById(R.id.navHeaderAgentName);
+            TextView navMatricule = headerView.findViewById(R.id.navHeaderAgentMatricule);
+
+            if (navName != null) navName.setText(name);
+            if (navMatricule != null) navMatricule.setText("Badge: " + matricule);
+        }
     }
 
     private void openCasesList() {
@@ -152,6 +179,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        updateAgentInfo();
         loadDashboardData();
     }
 

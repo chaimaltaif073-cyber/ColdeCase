@@ -64,7 +64,7 @@ public class ProfileActivity extends AppCompatActivity {
         String newPass = newPasswordInput.getText().toString().trim();
 
         if (newFullName.isEmpty()) {
-            fullNameInput.setError("Veuillez saisir votre nom");
+            fullNameInput.setError("Please enter your full name");
             fullNameInput.requestFocus();
             return;
         }
@@ -73,13 +73,13 @@ public class ProfileActivity extends AppCompatActivity {
 
         if (changingPassword) {
             if (currentUser != null && !currentUser.getPassword().equals(currentPass)) {
-                currentPasswordInput.setError("Mot de passe actuel incorrect");
+                currentPasswordInput.setError("Incorrect current password");
                 currentPasswordInput.requestFocus();
                 return;
             }
 
             if (newPass.length() < 4) {
-                newPasswordInput.setError("Le nouveau mot de passe doit contenir au moins 4 caractères");
+                newPasswordInput.setError("New password must be at least 4 characters");
                 newPasswordInput.requestFocus();
                 return;
             }
@@ -100,7 +100,7 @@ public class ProfileActivity extends AppCompatActivity {
                 SharedPreferences prefs = getSharedPreferences(LoginActivity.PREFS_NAME, Context.MODE_PRIVATE);
                 prefs.edit().putString(LoginActivity.KEY_CURRENT_NAME, newFullName).apply();
 
-                Toast.makeText(this, "Profil mis à jour avec succès.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Profile updated successfully.", Toast.LENGTH_SHORT).show();
                 finish();
             });
         });

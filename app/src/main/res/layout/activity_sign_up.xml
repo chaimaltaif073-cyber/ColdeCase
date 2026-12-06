@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:letterSpacing="0.08"
-                android:text="REPUBLIQUE TUNISIENNE"
+                android:text="REPUBLIC OF TUNISIA"
                 android:textColor="#D7B878"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -64,7 +64,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="INSCRIPTION AGENT"
+                        android:text="AGENT REGISTRATION"
                         android:textColor="#FFFFFF"
                         android:textSize="20sp"
                         android:textStyle="bold" />
@@ -73,7 +73,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Créez votre compte agent d'investigation."
+                        android:text="Create your investigation agent account."
                         android:textColor="#AAB7C7"
                         android:textSize="13sp" />
 
@@ -81,7 +81,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="18dp"
-                        android:text="NOM &amp; PRÉNOM DE L'AGENT *"
+                        android:text="AGENT FULL NAME *"
                         android:textColor="#91B7DB"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -92,7 +92,7 @@
                         android:layout_height="50dp"
                         android:layout_marginTop="6dp"
                         android:background="#252D38"
-                        android:hint="Nom et prénom complet"
+                        android:hint="Full name"
                         android:inputType="textPersonName"
                         android:paddingHorizontal="14dp"
                         android:textColor="#FFFFFF"
@@ -103,7 +103,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:text="MATRICULE PROFESSIONNEL *"
+                        android:text="AGENT BADGE ID *"
                         android:textColor="#91B7DB"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -114,7 +114,7 @@
                         android:layout_height="50dp"
                         android:layout_marginTop="6dp"
                         android:background="#252D38"
-                        android:hint="Matricule (ex: AG-1029)"
+                        android:hint="Badge ID (e.g. AG-1029)"
                         android:paddingHorizontal="14dp"
                         android:textColor="#FFFFFF"
                         android:textColorHint="#6C7D93"
@@ -124,7 +124,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:text="MOT DE PASSE *"
+                        android:text="PASSWORD *"
                         android:textColor="#91B7DB"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -135,7 +135,7 @@
                         android:layout_height="50dp"
                         android:layout_marginTop="6dp"
                         android:background="#252D38"
-                        android:hint="Créer un mot de passe"
+                        android:hint="Create password"
                         android:inputType="textPassword"
                         android:paddingHorizontal="14dp"
                         android:textColor="#FFFFFF"
@@ -146,7 +146,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:text="CONFIRMER LE MOT DE PASSE *"
+                        android:text="CONFIRM PASSWORD *"
                         android:textColor="#91B7DB"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -157,7 +157,7 @@
                         android:layout_height="50dp"
                         android:layout_marginTop="6dp"
                         android:background="#252D38"
-                        android:hint="Confirmer votre mot de passe"
+                        android:hint="Confirm password"
                         android:inputType="textPassword"
                         android:paddingHorizontal="14dp"
                         android:textColor="#FFFFFF"
@@ -170,7 +170,7 @@
                         android:layout_height="54dp"
                         android:layout_marginTop="22dp"
                         android:backgroundTint="#8D3544"
-                        android:text="S'INSCRIRE"
+                        android:text="SIGN UP"
                         android:textColor="#FFFFFF"
                         android:textSize="14sp"
                         android:textStyle="bold"
@@ -186,7 +186,7 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:text="Déjà inscrit ? Se connecter"
+                        android:text="Already registered? Log In"
                         android:textColor="#91B7DB"
                         android:textSize="13sp"
                         android:textStyle="bold" />

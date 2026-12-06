@@ -71,13 +71,13 @@ public class LoginActivity extends AppCompatActivity {
         String password = passwordInput.getText().toString().trim();
 
         if (matricule.isEmpty()) {
-            matriculeInput.setError("Veuillez saisir votre matricule");
+            matriculeInput.setError("Please enter your agent badge ID");
             matriculeInput.requestFocus();
             return;
         }
 
         if (password.isEmpty()) {
-            passwordInput.setError("Veuillez saisir votre mot de passe");
+            passwordInput.setError("Please enter your password");
             passwordInput.requestFocus();
             return;
         }
@@ -97,7 +97,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     Toast.makeText(
                             this,
-                            "Connexion réussie. Bienvenue, Agent " + user.getMatricule() + "!",
+                            "Login successful. Welcome, Agent " + user.getMatricule() + "!",
                             Toast.LENGTH_SHORT
                     ).show();
 
@@ -106,7 +106,7 @@ public class LoginActivity extends AppCompatActivity {
                 } else {
                     Toast.makeText(
                             this,
-                            "Matricule ou mot de passe incorrect.",
+                            "Invalid badge ID or password.",
                             Toast.LENGTH_SHORT
                     ).show();
                 }

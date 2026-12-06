@@ -4,8 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -16,12 +14,10 @@ import com.google.android.material.switchmaterial.SwitchMaterial;
 
 public class SettingsActivity extends AppCompatActivity {
 
-    public static final String PREF_KEY_LANGUAGE = "app_language";
     public static final String PREF_KEY_NOTIFICATIONS = "notifications_enabled";
 
     private TextView agentNameText;
     private TextView agentMatriculeText;
-    private Spinner languageSpinner;
     private SwitchMaterial notificationSwitch;
 
     @Override
@@ -31,31 +27,21 @@ public class SettingsActivity extends AppCompatActivity {
 
         agentNameText = findViewById(R.id.settingsAgentName);
         agentMatriculeText = findViewById(R.id.settingsAgentMatricule);
-        languageSpinner = findViewById(R.id.settingsLanguageSpinner);
         notificationSwitch = findViewById(R.id.settingsNotificationSwitch);
-
-        // Language Spinner Setup
-        String[] languages = {"Français", "English"};
-        ArrayAdapter<String> langAdapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_item,
-                languages
-        );
-        langAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        languageSpinner.setAdapter(langAdapter);
 
         SharedPreferences prefs = getSharedPreferences(LoginActivity.PREFS_NAME, Context.MODE_PRIVATE);
         boolean notifsEnabled = prefs.getBoolean(PREF_KEY_NOTIFICATIONS, true);
-        notificationSwitch.setChecked(notifsEnabled);
-
-        notificationSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            prefs.edit().putBoolean(PREF_KEY_NOTIFICATIONS, isChecked).apply();
-            Toast.makeText(
-                    this,
-                    isChecked ? "Notifications activées" : "Notifications désactivées",
-                    Toast.LENGTH_SHORT
-            ).show();
-        });
+        if (notificationSwitch != null) {
+            notificationSwitch.setChecked(notifsEnabled);
+            notificationSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                prefs.edit().putBoolean(PREF_KEY_NOTIFICATIONS, isChecked).apply();
+                Toast.makeText(
+                        this,
+                        isChecked ? "Notifications enabled" : "Notifications disabled",
+                        Toast.LENGTH_SHORT
+                ).show();
+            });
+        }
 
         // Click listeners
         findViewById(R.id.settingsBackButton).setOnClickListener(v -> finish());
@@ -74,30 +60,30 @@ public class SettingsActivity extends AppCompatActivity {
         String matricule = prefs.getString(LoginActivity.KEY_CURRENT_MATRICULE, "ADMIN");
 
         agentNameText.setText(name);
-        agentMatriculeText.setText("Matricule: " + matricule);
+        agentMatriculeText.setText("Badge ID: " + matricule);
     }
 
     private void showAboutDialog() {
         StringBuilder info = new StringBuilder();
-        info.append("APPLICATION COLDCASE\n");
-        info.append("Système Central d'Investigation et de Gestion des Affaires Non Résolues.\n\n");
+        info.append("COLDCASE INVESTIGATION SYSTEM\n");
+        info.append("Central Forensic Investigation & Unsolved Case Workstation.\n\n");
         info.append("Version: 1.0 (Build 2026)\n");
-        info.append("Sécurité: Chiffrement local Room SQLite\n");
-        info.append("République Tunisienne • Direction Générale de la Sûreté Nationale");
+        info.append("Security: Room SQLite Encrypted Storage\n");
+        info.append("Republic of Tunisia • Judicial Police Central Command");
 
         new MaterialAlertDialogBuilder(this)
-                .setTitle("À Propos de ColdCase")
+                .setTitle("About ColdCase")
                 .setMessage(info.toString())
-                .setPositiveButton("Fermer", null)
+                .setPositiveButton("Close", null)
                 .show();
     }
 
     private void performLogout() {
         new MaterialAlertDialogBuilder(this)
-                .setTitle("Se déconnecter")
-                .setMessage("Voulez-vous vraiment vous déconnecter de votre session agent ?")
-                .setNegativeButton("Annuler", null)
-                .setPositiveButton("Déconnexion", (dialog, which) -> {
+                .setTitle("Log Out")
+                .setMessage("Are you sure you want to log out of your agent session?")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Log Out", (dialog, which) -> {
                     SharedPreferences prefs = getSharedPreferences(LoginActivity.PREFS_NAME, Context.MODE_PRIVATE);
                     prefs.edit().putBoolean(LoginActivity.KEY_IS_LOGGED_IN, false).apply();
 

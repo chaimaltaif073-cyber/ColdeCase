@@ -43,31 +43,31 @@ public class SignUpActivity extends AppCompatActivity {
         String confirmPassword = confirmPasswordInput.getText().toString().trim();
 
         if (fullName.isEmpty()) {
-            fullNameInput.setError("Saisir votre nom complet");
+            fullNameInput.setError("Enter your full name");
             fullNameInput.requestFocus();
             return;
         }
 
         if (matricule.isEmpty()) {
-            matriculeInput.setError("Saisir votre matricule professionnel");
+            matriculeInput.setError("Enter your agent badge ID");
             matriculeInput.requestFocus();
             return;
         }
 
         if (password.isEmpty()) {
-            passwordInput.setError("Créer un mot de passe");
+            passwordInput.setError("Create a password");
             passwordInput.requestFocus();
             return;
         }
 
         if (password.length() < 4) {
-            passwordInput.setError("Le mot de passe doit contenir au moins 4 caractères");
+            passwordInput.setError("Password must be at least 4 characters long");
             passwordInput.requestFocus();
             return;
         }
 
         if (!password.equals(confirmPassword)) {
-            confirmPasswordInput.setError("Les mots de passe ne correspondent pas");
+            confirmPasswordInput.setError("Passwords do not match");
             confirmPasswordInput.requestFocus();
             return;
         }
@@ -78,7 +78,7 @@ public class SignUpActivity extends AppCompatActivity {
             User existing = userDao.getUserByMatricule(matricule);
             if (existing != null) {
                 runOnUiThread(() -> {
-                    matriculeInput.setError("Ce matricule est déjà enregistré dans le système");
+                    matriculeInput.setError("This badge ID is already registered");
                     matriculeInput.requestFocus();
                 });
                 return;
@@ -101,7 +101,7 @@ public class SignUpActivity extends AppCompatActivity {
 
                 Toast.makeText(
                         this,
-                        "Compte agent créé avec succès. Bienvenue, Agent " + newUser.getMatricule() + "!",
+                        "Agent account created successfully. Welcome, Agent " + newUser.getMatricule() + "!",
                         Toast.LENGTH_SHORT
                 ).show();
 

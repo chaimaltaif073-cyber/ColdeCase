@@ -9,28 +9,20 @@
 
         <item
             android:id="@+id/nav_cases"
-            android:title="Cases" />
-
-        <item
-            android:id="@+id/nav_evidence"
-            android:title="Evidence" />
-
-        <item
-            android:id="@+id/nav_suspects"
-            android:title="Suspects" />
-
-        <item
-            android:id="@+id/nav_witnesses"
-            android:title="Witnesses" />
-
-        <item
-            android:id="@+id/nav_reports"
-            android:title="Reports" />
+            android:title="Cases Registry" />
 
     </group>
 
-    <item
-        android:id="@+id/nav_settings"
-        android:title="Settings" />
+    <item android:title="System Account">
+        <menu>
+            <item
+                android:id="@+id/nav_settings"
+                android:title="Settings &amp; Profile" />
+
+            <item
+                android:id="@+id/nav_logout"
+                android:title="Log Out" />
+        </menu>
+    </item>
 
 </menu>
