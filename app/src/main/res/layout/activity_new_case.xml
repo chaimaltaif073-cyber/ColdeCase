@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#171B22"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <TextView
+            android:id="@+id/formBackButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:text="‹  BACK TO CASES"
+            android:textColor="#91B7DB"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="NEW INVESTIGATION"
+            android:textColor="#91B7DB"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:layout_marginTop="20dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Create Case"
+            android:textColor="#FFFFFF"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="24dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Case title *"
+            android:textColor="#D6DEE8"
+            android:textSize="14sp"/>
+
+        <EditText
+            android:id="@+id/inputTitle"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Enter case title"
+            android:singleLine="true"
+            android:padding="14dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#8491A0"
+            android:backgroundTint="#71849A"
+            android:layout_marginTop="7dp"
+            android:layout_marginBottom="18dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Category *"
+            android:textColor="#D6DEE8"
+            android:textSize="14sp"/>
+
+        <EditText
+            android:id="@+id/inputCategory"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Example: Missing person"
+            android:singleLine="true"
+            android:padding="14dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#8491A0"
+            android:backgroundTint="#71849A"
+            android:layout_marginTop="7dp"
+            android:layout_marginBottom="18dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Priority *"
+            android:textColor="#D6DEE8"
+            android:textSize="14sp"/>
+
+        <EditText
+            android:id="@+id/inputPriority"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Low / Medium / High / Critical"
+            android:singleLine="true"
+            android:padding="14dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#8491A0"
+            android:backgroundTint="#71849A"
+            android:layout_marginTop="7dp"
+            android:layout_marginBottom="18dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Location *"
+            android:textColor="#D6DEE8"
+            android:textSize="14sp"/>
+
+        <EditText
+            android:id="@+id/inputLocation"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Enter general location"
+            android:singleLine="true"
+            android:padding="14dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#8491A0"
+            android:backgroundTint="#71849A"
+            android:layout_marginTop="7dp"
+            android:layout_marginBottom="18dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Description"
+            android:textColor="#D6DEE8"
+            android:textSize="14sp"/>
+
+        <EditText
+            android:id="@+id/inputDescription"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:hint="Add a summary of the case..."
+            android:gravity="top"
+            android:padding="14dp"
+            android:inputType="textMultiLine"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#8491A0"
+            android:backgroundTint="#71849A"
+            android:layout_marginTop="7dp"
+            android:layout_marginBottom="28dp"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/saveCaseButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="SAVE CASE"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#8D3544"
+            app:cornerRadius="12dp"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/cancelCaseButton"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:text="CANCEL"
+            android:textColor="#D6DEE8"
+            android:backgroundTint="#35404D"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="20dp"
+            app:cornerRadius="12dp"/>
+
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,5 @@
+- [ ] Create refined XML layouts (`activity_final_crime_board.xml`, `item_cork_photo.xml`, `item_cork_note.xml`) with cinematic detective styling
+- [ ] Implement `FinalCrimeBoardActivity.java` to load Room database entities dynamically and render the evidence board
+- [ ] Register `FinalCrimeBoardActivity` in `AndroidManifest.xml`
+- [ ] Wire up navigation from `InvestigationBoardActivity.java` / `activity_investigation_board.xml`
+- [ ] Build and verify successful compilation and UI rendering

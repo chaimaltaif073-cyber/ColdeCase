@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#171B22"
+    android:padding="18dp">
+
+    <!-- Back -->
+    <TextView
+        android:id="@+id/boardBackButton"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:text="‹  BACK TO CASE"
+        android:textColor="#91B7DB"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:clickable="true"
+        android:focusable="true"/>
+
+    <!-- Header -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="CASE WORKSPACE"
+        android:textColor="#91B7DB"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:layout_marginTop="12dp"/>
+
+    <TextView
+        android:id="@+id/boardCaseTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Investigation Board"
+        android:textColor="#FFFFFF"
+        android:textSize="25sp"
+        android:textStyle="bold"
+        android:layout_marginTop="6dp"/>
+
+    <TextView
+        android:id="@+id/boardCaseNumber"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="CC-000000"
+        android:textColor="#AAB7C6"
+        android:textSize="13sp"
+        android:layout_marginTop="4dp"/>
+
+    <!-- Action Buttons -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/addBoardTaskButton"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="+  ADD TASK"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#8D3544"
+        android:layout_marginTop="18dp"
+        android:layout_marginBottom="10dp"
+        app:cornerRadius="12dp"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/addBoardPhotoButton"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="＋ PIN PHOTO TO BOARD"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#927052"
+        android:layout_marginBottom="10dp"
+        app:cornerRadius="12dp"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/viewFinalBoardButton"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="VIEW FINAL CRIME BOARD (LANDSCAPE)"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#3B5A75"
+        android:layout_marginBottom="14dp"
+        app:cornerRadius="12dp"/>
+
+    <!-- Board label -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="CASE INVESTIGATION BOARD"
+        android:textColor="#91B7DB"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="10dp"/>
+
+    <!-- Cork board ScrollView -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="4dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="PINNED PHOTOS"
+                android:textColor="#FFF0D5"
+                android:textStyle="bold"
+                android:textSize="13sp"
+                android:padding="6dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/boardPhotosRecyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
+
+            <TextView
+                android:id="@+id/emptyBoardPhotos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="No pinned photos yet."
+                android:textColor="#F0E6D2"
+                android:gravity="center"
+                android:padding="12dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="BOARD TASKS &amp; FOLLOW-UP"
+                android:textColor="#FFF0D5"
+                android:textStyle="bold"
+                android:textSize="13sp"
+                android:padding="6dp"
+                android:layout_marginTop="12dp"/>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/boardTasksRecyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
+
+            <TextView
+                android:id="@+id/emptyBoardState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="No tasks added yet."
+                android:textColor="#F0E6D2"
+                android:gravity="center"
+                android:padding="16dp" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <!-- Footer -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="COLDCASE  •  CASE WORKSPACE"
+        android:textColor="#7F8997"
+        android:textSize="10sp"
+        android:gravity="center"
+        android:layout_marginTop="12dp"/>
+
+</LinearLayout>

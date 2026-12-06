@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.ColdCase" parent="Theme.Material3.Dark.NoActionBar">
+
+        <item name="colorPrimary">@color/cc_window_frame</item>
+        <item name="colorOnPrimary">@color/cc_text_dark</item>
+        <item name="colorPrimaryContainer">@color/cc_title_bar</item>
+        <item name="colorOnPrimaryContainer">@color/cc_text_primary</item>
+
+        <item name="colorSecondary">@color/cc_archive_brass</item>
+        <item name="colorOnSecondary">@color/cc_text_dark</item>
+        <item name="colorSecondaryContainer">@color/cc_surface_highlight</item>
+        <item name="colorOnSecondaryContainer">@color/cc_text_primary</item>
+
+        <item name="colorTertiary">@color/cc_evidence_red</item>
+        <item name="colorError">@color/cc_alert_red</item>
+
+        <item name="android:colorBackground">@color/cc_background</item>
+        <item name="colorSurface">@color/cc_surface</item>
+        <item name="colorOnSurface">@color/cc_text_primary</item>
+        <item name="colorSurfaceVariant">@color/cc_surface_elevated</item>
+        <item name="colorOnSurfaceVariant">@color/cc_text_secondary</item>
+        <item name="colorOutline">@color/cc_window_frame</item>
+
+        <item name="android:statusBarColor">@color/cc_background</item>
+        <item name="android:navigationBarColor">@color/cc_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+
+        <item name="android:fontFamily">sans-serif</item>
+
+    </style>
+
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group android:checkableBehavior="single">
+
+        <item
+            android:id="@+id/nav_dashboard"
+            android:title="Dashboard" />
+
+        <item
+            android:id="@+id/nav_cases"
+            android:title="Cases" />
+
+        <item
+            android:id="@+id/nav_evidence"
+            android:title="Evidence" />
+
+        <item
+            android:id="@+id/nav_suspects"
+            android:title="Suspects" />
+
+        <item
+            android:id="@+id/nav_witnesses"
+            android:title="Witnesses" />
+
+        <item
+            android:id="@+id/nav_reports"
+            android:title="Reports" />
+
+    </group>
+
+    <item
+        android:id="@+id/nav_settings"
+        android:title="Settings" />
+
+</menu>

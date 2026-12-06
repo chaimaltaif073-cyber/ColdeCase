@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Main surfaces -->
+    <color name="cc_background">#171B20</color>
+    <color name="cc_surface">#252C34</color>
+    <color name="cc_surface_elevated">#303943</color>
+    <color name="cc_surface_highlight">#394653</color>
+
+    <!-- Windows 2000 inspired interface -->
+    <color name="cc_title_bar">#35485C</color>
+    <color name="cc_title_bar_active">#435B72</color>
+    <color name="cc_window_frame">#788795</color>
+    <color name="cc_window_border">#A5AFB8</color>
+    <color name="cc_button_face">#424B54</color>
+    <color name="cc_button_highlight">#788795</color>
+
+    <!-- Forensic accents -->
+    <color name="cc_evidence_red">#702F32</color>
+    <color name="cc_alert_red">#A64A42</color>
+    <color name="cc_archive_brass">#B69A68</color>
+    <color name="cc_document_ivory">#D4D0C5</color>
+
+    <!-- Text -->
+    <color name="cc_text_primary">#E3E5E7</color>
+    <color name="cc_text_secondary">#AAB2BA</color>
+    <color name="cc_text_muted">#78838E</color>
+    <color name="cc_text_dark">#20252B</color>
+
+    <!-- Status -->
+    <color name="cc_success">#668675</color>
+    <color name="cc_warning">#B69A68</color>
+    <color name="cc_error">#A64A42</color>
+    <color name="cc_info">#718DA8</color>
+
+    <!-- Investigation board -->
+    <color name="cc_board_background">#211F1D</color>
+    <color name="cc_board_paper">#D4C9B4</color>
+    <color name="cc_board_line">#8C3434</color>
+
+</resources>

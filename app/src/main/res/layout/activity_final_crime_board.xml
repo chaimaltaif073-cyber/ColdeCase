@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#1C1715"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- Horizontal scrolling -->
+    <HorizontalScrollView
+        android:id="@+id/boardHorizontalScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="false"
+        android:scrollbars="none"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <!-- Vertical scrolling -->
+        <ScrollView
+            android:id="@+id/boardVerticalScroll"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:fillViewport="false"
+            android:scrollbars="none"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <!-- Corkboard surface -->
+            <FrameLayout
+                android:id="@+id/corkboardSurface"
+                android:layout_width="2600dp"
+                android:layout_height="1600dp"
+                android:background="#231C18"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <!-- Threads behind cards -->
+                <com.coldcase.app.CrimeBoardThreadView
+                    android:id="@+id/threadView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipChildren="false"
+                    android:clipToPadding="false" />
+
+                <!-- Cards above threads -->
+                <FrameLayout
+                    android:id="@+id/cardsContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipChildren="false"
+                    android:clipToPadding="false" />
+
+            </FrameLayout>
+
+        </ScrollView>
+
+    </HorizontalScrollView>
+
+    <!-- Floating back button -->
+    <TextView
+        android:id="@+id/finalBoardBackButton"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="16dp"
+        android:background="#B3161210"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:gravity="center_vertical"
+        android:text="‹  BACK"
+        android:textColor="#D4B886"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:clickable="true"
+        android:focusable="true"
+        android:elevation="12dp" />
+
+</FrameLayout>
