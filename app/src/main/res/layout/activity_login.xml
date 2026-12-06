@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:letterSpacing="0.08"
-                android:text="REPUBLIC OF TUNISIA"
+                android:text="@string/republic_tunisia"
                 android:textColor="#D7B878"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -73,7 +73,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="AGENT LOGIN"
+                        android:text="@string/agent_login"
                         android:textColor="#FFFFFF"
                         android:textSize="20sp"
                         android:textStyle="bold" />
@@ -82,7 +82,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Sign in with your agent credentials."
+                        android:text="@string/login_sub"
                         android:textColor="#AAB7C7"
                         android:textSize="13sp" />
 
@@ -90,7 +90,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="22dp"
-                        android:text="AGENT BADGE ID *"
+                        android:text="@string/badge_id_label"
                         android:textColor="#91B7DB"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -101,7 +101,7 @@
                         android:layout_height="50dp"
                         android:layout_marginTop="6dp"
                         android:background="#252D38"
-                        android:hint="Enter Badge ID (e.g. AG-1029)"
+                        android:hint="@string/badge_id_hint"
                         android:paddingHorizontal="14dp"
                         android:textColor="#FFFFFF"
                         android:textColorHint="#6C7D93"
@@ -111,7 +111,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="PASSWORD *"
+                        android:text="@string/password_label"
                         android:textColor="#91B7DB"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -122,7 +122,7 @@
                         android:layout_height="50dp"
                         android:layout_marginTop="6dp"
                         android:background="#252D38"
-                        android:hint="Enter password"
+                        android:hint="@string/password_hint"
                         android:inputType="textPassword"
                         android:paddingHorizontal="14dp"
                         android:textColor="#FFFFFF"
@@ -135,7 +135,7 @@
                         android:layout_height="54dp"
                         android:layout_marginTop="24dp"
                         android:backgroundTint="#8D3544"
-                        android:text="LOG IN"
+                        android:text="@string/log_in_btn"
                         android:textColor="#FFFFFF"
                         android:textSize="14sp"
                         android:textStyle="bold"
@@ -151,7 +151,7 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:text="Don't have an account? Sign Up"
+                        android:text="@string/no_account_link"
                         android:textColor="#91B7DB"
                         android:textSize="13sp"
                         android:textStyle="bold" />

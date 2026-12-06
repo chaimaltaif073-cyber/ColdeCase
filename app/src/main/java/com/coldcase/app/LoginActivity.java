@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class LoginActivity extends AppCompatActivity {
+public class LoginActivity extends BaseActivity {
 
     public static final String PREFS_NAME = "ColdCaseAuthPrefs";
     public static final String KEY_IS_LOGGED_IN = "is_logged_in";

@@ -42,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.15"
-                android:text="CASE FILES"
+                android:text="@string/case_files"
                 android:textColor="#A9BBD0"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -51,7 +51,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Investigations"
+            android:text="@string/investigations"
             android:textColor="#FFFFFF"
             android:textSize="28sp"
             android:textStyle="bold" />
@@ -61,7 +61,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:layout_marginBottom="22dp"
-            android:text="Manage and review investigation records."
+            android:text="@string/manage_investigations_sub"
             android:textColor="#AAB2BF"
             android:textSize="14sp" />
 
@@ -71,7 +71,7 @@
             android:layout_height="56dp"
             android:layout_marginBottom="20dp"
             android:backgroundTint="#8D3544"
-            android:text="+  NEW CASE"
+            android:text="@string/new_case_btn"
             android:textColor="#FFFFFF"
             android:textStyle="bold"
             app:cornerRadius="12dp" />
@@ -82,7 +82,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:padding="32dp"
-            android:text="No cases yet.\nYour investigation records will appear here."
+            android:text="@string/no_cases_empty"
             android:textColor="#AAB2BF"
             android:textSize="15sp"
             android:visibility="gone" />

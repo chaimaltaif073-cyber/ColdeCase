@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -12,7 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsActivity extends BaseActivity {
 
     public static final String PREF_KEY_NOTIFICATIONS = "notifications_enabled";
 
@@ -40,6 +41,36 @@ public class SettingsActivity extends AppCompatActivity {
                         isChecked ? "Notifications enabled" : "Notifications disabled",
                         Toast.LENGTH_SHORT
                 ).show();
+            });
+        }
+
+        // Language button click listener
+        View languageButton = findViewById(R.id.languageButton);
+        if (languageButton != null) {
+            languageButton.setOnClickListener(v -> {
+                String[] languages = {
+                        "English 🇬🇧",
+                        "Français 🇫🇷"
+                };
+
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle(getString(R.string.choose_language))
+                        .setItems(languages, (dialog, which) -> {
+                            String selectedLang = (which == 0) ? "en" : "fr";
+                            LanguageManager.setLanguage(this, selectedLang);
+
+                            Toast.makeText(
+                                    this,
+                                    selectedLang.equals("fr") ? "Langue changée en Français" : "Language changed to English",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                            Intent intent = new Intent(SettingsActivity.this, MainActivity.class);
+                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                            finish();
+                        })
+                        .show();
             });
         }
 

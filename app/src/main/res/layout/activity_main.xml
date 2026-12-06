@@ -70,7 +70,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.06"
-                        android:text="COLDCASE"
+                        android:text="@string/app_name"
                         android:textColor="#182536"
                         android:textSize="17sp"
                         android:textStyle="bold" />
@@ -79,7 +79,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.08"
-                        android:text="REPUBLIC OF TUNISIA"
+                        android:text="@string/republic_tunisia"
                         android:textColor="#8D3544"
                         android:textSize="9sp"
                         android:textStyle="bold" />
@@ -142,7 +142,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:letterSpacing="0.10"
-                                    android:text="REPUBLIC OF TUNISIA"
+                                    android:text="@string/republic_tunisia"
                                     android:textColor="#D7B878"
                                     android:textSize="11sp"
                                     android:textStyle="bold" />
@@ -151,7 +151,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:text="Investigation Center"
+                                    android:text="@string/investigation_center"
                                     android:textColor="#FFFFFF"
                                     android:textSize="21sp"
                                     android:textStyle="bold" />
@@ -183,7 +183,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.04"
-                        android:text="QUICK ACTIONS"
+                        android:text="@string/quick_actions"
                         android:textColor="#FFFFFF"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -235,7 +235,7 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="Cases Registry"
+                                        android:text="@string/cases"
                                         android:textColor="#FFFFFF"
                                         android:textSize="13sp"
                                         android:textStyle="bold" />
@@ -244,7 +244,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="2dp"
-                                        android:text="View all records"
+                                        android:text="@string/cases_registry_sub"
                                         android:textColor="#AAB7C7"
                                         android:textSize="11sp" />
 
@@ -295,7 +295,7 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="New Case"
+                                        android:text="@string/new_case_title"
                                         android:textColor="#FFFFFF"
                                         android:textSize="13sp"
                                         android:textStyle="bold" />
@@ -304,7 +304,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="2dp"
-                                        android:text="Start investigation"
+                                        android:text="@string/new_case_sub"
                                         android:textColor="#AAB7C7"
                                         android:textSize="11sp" />
 
@@ -322,7 +322,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="22dp"
                         android:letterSpacing="0.04"
-                        android:text="INVESTIGATION OVERVIEW"
+                        android:text="@string/investigation_overview"
                         android:textColor="#FFFFFF"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -367,7 +367,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:text="Total Cases"
+                                    android:text="@string/total_cases"
                                     android:textColor="#AAB7C7"
                                     android:textSize="12sp" />
 
@@ -407,7 +407,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:text="Active Cases"
+                                    android:text="@string/active_cases"
                                     android:textColor="#AAB7C7"
                                     android:textSize="12sp" />
 
@@ -457,7 +457,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:text="Evidence Logged"
+                                    android:text="@string/evidence_logged"
                                     android:textColor="#AAB7C7"
                                     android:textSize="12sp" />
 
@@ -497,7 +497,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
-                                    android:text="Suspects Recorded"
+                                    android:text="@string/suspects_recorded"
                                     android:textColor="#AAB7C7"
                                     android:textSize="12sp" />
 
@@ -520,7 +520,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:letterSpacing="0.04"
-                            android:text="RECENT INVESTIGATIONS"
+                            android:text="@string/recent_investigations"
                             android:textColor="#FFFFFF"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -531,7 +531,7 @@
                             android:layout_height="wrap_content"
                             android:clickable="true"
                             android:focusable="true"
-                            android:text="VIEW ALL ›"
+                            android:text="@string/view_all"
                             android:textColor="#91B7DB"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -585,7 +585,7 @@
                                 <TextView
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="No investigations available yet."
+                                    android:text="@string/no_investigations_yet"
                                     android:textColor="#FFFFFF"
                                     android:textSize="14sp"
                                     android:textStyle="bold" />
@@ -595,7 +595,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="4dp"
                                     android:lineSpacingExtra="3dp"
-                                    android:text="Create your first case to start organizing investigations."
+                                    android:text="@string/create_first_case_hint"
                                     android:textColor="#AAB7C7"
                                     android:textSize="12sp" />
 
@@ -606,7 +606,7 @@
                                     android:layout_marginTop="12dp"
                                     android:backgroundTint="#8D3544"
                                     android:paddingHorizontal="14dp"
-                                    android:text="+ CREATE FIRST CASE"
+                                    android:text="@string/create_first_case"
                                     android:textColor="#FFFFFF"
                                     android:textSize="11sp"
                                     android:textStyle="bold"
@@ -642,7 +642,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:letterSpacing="0.06"
-                    android:text="SYSTEM READY"
+                    android:text="@string/system_ready"
                     android:textColor="#26384D"
                     android:textSize="10sp"
                     android:textStyle="bold" />

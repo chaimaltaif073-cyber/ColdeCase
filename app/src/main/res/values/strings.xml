@@ -2,4 +2,116 @@
 <resources>
     <string name="app_name">ColdCase</string>
     <string name="app_tagline">Forensic Investigation Workstation</string>
+    <string name="republic_tunisia">REPUBLIC OF TUNISIA</string>
+    <string name="investigation_center">Investigation Center</string>
+    <string name="national_registry">National ColdCase Central Registry</string>
+
+    <!-- DASHBOARD -->
+    <string name="dashboard">Dashboard</string>
+    <string name="cases">Cases Registry</string>
+    <string name="evidence">Evidence</string>
+    <string name="suspects">Suspects</string>
+    <string name="witnesses">Witnesses</string>
+    <string name="reports">Reports</string>
+    <string name="settings">Settings</string>
+    <string name="logout">Log Out</string>
+    <string name="language">Language</string>
+    <string name="change_language">Change Language 🌐</string>
+    <string name="choose_language">Choose your language</string>
+    <string name="system_account">System Account</string>
+
+    <!-- DASHBOARD HEADINGS & CARDS -->
+    <string name="quick_actions">QUICK ACTIONS</string>
+    <string name="cases_registry_sub">View all records</string>
+    <string name="new_case_title">New Case</string>
+    <string name="new_case_sub">Start investigation</string>
+    <string name="investigation_overview">INVESTIGATION OVERVIEW</string>
+    <string name="total_cases">Total Cases</string>
+    <string name="active_cases">Active Cases</string>
+    <string name="evidence_logged">Evidence Logged</string>
+    <string name="suspects_recorded">Suspects Recorded</string>
+    <string name="recent_investigations">RECENT INVESTIGATIONS</string>
+    <string name="view_all">VIEW ALL ›</string>
+    <string name="no_investigations_yet">No investigations available yet.</string>
+    <string name="create_first_case_hint">Create your first case to start organizing investigations.</string>
+    <string name="create_first_case">+ CREATE FIRST CASE</string>
+    <string name="system_ready">SYSTEM READY</string>
+
+    <!-- AUTHENTICATION -->
+    <string name="agent_login">AGENT LOGIN</string>
+    <string name="login_sub">Sign in with your agent credentials.</string>
+    <string name="badge_id_label">AGENT BADGE ID *</string>
+    <string name="badge_id_hint">Enter Badge ID (e.g. AG-1029)</string>
+    <string name="password_label">PASSWORD *</string>
+    <string name="password_hint">Enter password</string>
+    <string name="log_in_btn">LOG IN</string>
+    <string name="no_account_link">Don\'t have an account? Sign Up</string>
+    <string name="agent_registration">AGENT REGISTRATION</string>
+    <string name="signup_sub">Create your investigation agent account.</string>
+    <string name="agent_full_name_label">AGENT FULL NAME *</string>
+    <string name="full_name_hint">Full name</string>
+    <string name="confirm_password_label">CONFIRM PASSWORD *</string>
+    <string name="confirm_password_hint">Confirm password</string>
+    <string name="sign_up_btn">SIGN UP</string>
+    <string name="already_registered_link">Already registered? Log In</string>
+
+    <!-- SETTINGS & PROFILE -->
+    <string name="system_settings">SYSTEM SETTINGS</string>
+    <string name="settings_sub">Customize your agent account, preferences, and security.</string>
+    <string name="app_preferences">APPLICATION PREFERENCES</string>
+    <string name="notifications_label">Investigation alert notifications</string>
+    <string name="about_coldcase">About ColdCase</string>
+    <string name="about_sub">Version 1.0 • Republic of Tunisia</string>
+    <string name="info_btn">INFO ›</string>
+    <string name="edit_btn">EDIT ›</string>
+    <string name="my_profile">MY AGENT PROFILE</string>
+    <string name="profile_sub">Manage your personal information and security settings.</string>
+    <string name="badge_id_readonly">AGENT BADGE ID (READ-ONLY)</string>
+    <string name="change_password_optional">CHANGE PASSWORD (OPTIONAL)</string>
+    <string name="current_password_label">CURRENT PASSWORD</string>
+    <string name="current_password_hint">Enter current password</string>
+    <string name="new_password_label">NEW PASSWORD</string>
+    <string name="new_password_hint">Enter new password</string>
+    <string name="save_changes_btn">SAVE CHANGES</string>
+
+    <!-- CASE MANAGEMENT -->
+    <string name="case_files">CASE FILES</string>
+    <string name="investigations">Investigations</string>
+    <string name="manage_investigations_sub">Manage and review investigation records.</string>
+    <string name="new_case_btn">+ NEW CASE</string>
+    <string name="no_cases_empty">No cases yet.\nYour investigation records will appear here.</string>
+
+    <string name="back_to_cases">‹ BACK TO CASES</string>
+    <string name="new_investigation">NEW INVESTIGATION</string>
+    <string name="create_case_heading">Create Case</string>
+    <string name="case_title_label">Case title *</string>
+    <string name="enter_case_title_hint">Enter case title</string>
+    <string name="category_label">Category *</string>
+    <string name="category_hint">Example: Missing person</string>
+    <string name="priority_label">Priority *</string>
+    <string name="priority_hint">Low / Medium / High / Critical</string>
+    <string name="location_label">Location *</string>
+    <string name="enter_location_hint">Enter general location</string>
+    <string name="description_label">Description</string>
+    <string name="case_description_hint">Add a summary of the case...</string>
+    <string name="save_case">SAVE CASE</string>
+
+    <string name="investigation_record">INVESTIGATION RECORD</string>
+    <string name="case_overview">CASE OVERVIEW</string>
+    <string name="case_status">CASE STATUS</string>
+    <string name="status_label">Status</string>
+    <string name="date_created">DATE CREATED</string>
+    <string name="edit_case">EDIT CASE</string>
+    <string name="open_board">OPEN INVESTIGATION BOARD</string>
+    <string name="manage_evidence">MANAGE EVIDENCE</string>
+    <string name="manage_suspects">MANAGE SUSPECTS</string>
+    <string name="manage_witnesses">MANAGE WITNESSES</string>
+    <string name="manage_reports">INVESTIGATION REPORTS &amp; PDF EXPORT</string>
+
+    <!-- COMMON ACTIONS -->
+    <string name="back">‹ BACK</string>
+    <string name="cancel">CANCEL</string>
+    <string name="save">SAVE</string>
+    <string name="edit_action">EDIT</string>
+    <string name="delete_action">DELETE</string>
 </resources>

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class CasesActivity extends AppCompatActivity {
+public class CasesActivity extends BaseActivity {
 
     private RecyclerView recyclerView;
     private TextView emptyState;

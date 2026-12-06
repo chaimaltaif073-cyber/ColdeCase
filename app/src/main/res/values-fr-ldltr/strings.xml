@@ -2,4 +2,116 @@
 <resources>
     <string name="app_name">ColdCase</string>
     <string name="app_tagline">Poste de travail d\'investigation criminelle</string>
+    <string name="republic_tunisia">RÉPUBLIQUE TUNISIENNE</string>
+    <string name="investigation_center">Centre d\'Investigation</string>
+    <string name="national_registry">Registre Central National ColdCase</string>
+
+    <!-- DASHBOARD -->
+    <string name="dashboard">Tableau de bord</string>
+    <string name="cases">Registre des affaires</string>
+    <string name="evidence">Preuves</string>
+    <string name="suspects">Suspects</string>
+    <string name="witnesses">Témoins</string>
+    <string name="reports">Rapports</string>
+    <string name="settings">Paramètres</string>
+    <string name="logout">Déconnexion</string>
+    <string name="language">Langue</string>
+    <string name="change_language">Changer la langue 🌐</string>
+    <string name="choose_language">Choisissez votre langue</string>
+    <string name="system_account">Compte Système</string>
+
+    <!-- DASHBOARD HEADINGS & CARDS -->
+    <string name="quick_actions">ACTIONS RAPIDES</string>
+    <string name="cases_registry_sub">Consulter toutes les affaires</string>
+    <string name="new_case_title">Nouvelle Affaire</string>
+    <string name="new_case_sub">Démarrer une enquête</string>
+    <string name="investigation_overview">APERÇU DES ENQUÊTES</string>
+    <string name="total_cases">Total Affaires</string>
+    <string name="active_cases">Affaires Actives</string>
+    <string name="evidence_logged">Preuves Enregistrées</string>
+    <string name="suspects_recorded">Suspects Fichés</string>
+    <string name="recent_investigations">ENQUÊTES RÉCENTES</string>
+    <string name="view_all">VOIR TOUT ›</string>
+    <string name="no_investigations_yet">Aucune enquête disponible pour le moment.</string>
+    <string name="create_first_case_hint">Créez votre première affaire pour organiser vos recherches.</string>
+    <string name="create_first_case">+ CRÉER PREMIÈRE AFFAIRE</string>
+    <string name="system_ready">SYSTÈME PRÊT</string>
+
+    <!-- AUTHENTICATION -->
+    <string name="agent_login">CONNEXION AGENT</string>
+    <string name="login_sub">Connectez-vous avec vos identifiants d\'agent.</string>
+    <string name="badge_id_label">MATRICULE AGENT *</string>
+    <string name="badge_id_hint">Saisir votre matricule (ex: AG-1029)</string>
+    <string name="password_label">MOT DE PASSE *</string>
+    <string name="password_hint">Saisir votre mot de passe</string>
+    <string name="log_in_btn">SE CONNECTER</string>
+    <string name="no_account_link">Pas encore de compte ? S\'inscrire</string>
+    <string name="agent_registration">INSCRIPTION AGENT</string>
+    <string name="signup_sub">Créez votre compte agent d\'investigation.</string>
+    <string name="agent_full_name_label">NOM &amp; PRÉNOM DE L\'AGENT *</string>
+    <string name="full_name_hint">Nom et prénom complet</string>
+    <string name="confirm_password_label">CONFIRMER LE MOT DE PASSE *</string>
+    <string name="confirm_password_hint">Confirmer votre mot de passe</string>
+    <string name="sign_up_btn">S\'INSCRIRE</string>
+    <string name="already_registered_link">Déjà inscrit ? Se connecter</string>
+
+    <!-- SETTINGS & PROFILE -->
+    <string name="system_settings">PARAMÈTRES SYSTÈME</string>
+    <string name="settings_sub">Personnalisez votre compte, préférences et sécurité.</string>
+    <string name="app_preferences">PRÉFÉRENCES DE L\'APPLICATION</string>
+    <string name="notifications_label">Notifications d\'alerte enquêtes</string>
+    <string name="about_coldcase">À propos de ColdCase</string>
+    <string name="about_sub">Version 1.0 • République Tunisienne</string>
+    <string name="info_btn">INFOS ›</string>
+    <string name="edit_btn">ÉDITER ›</string>
+    <string name="my_profile">MON PROFIL AGENT</string>
+    <string name="profile_sub">Gérer vos informations personnelles et de sécurité.</string>
+    <string name="badge_id_readonly">MATRICULE PROFESSIONNEL (LECTURE SEULE)</string>
+    <string name="change_password_optional">MOT DE PASSE (OPTIONNEL)</string>
+    <string name="current_password_label">MOT DE PASSE ACTUEL</string>
+    <string name="current_password_hint">Saisir votre mot de passe actuel</string>
+    <string name="new_password_label">NOUVEAU MOT DE PASSE</string>
+    <string name="new_password_hint">Saisir le nouveau mot de passe</string>
+    <string name="save_changes_btn">ENREGISTRER LES MODIFICATIONS</string>
+
+    <!-- CASE MANAGEMENT -->
+    <string name="case_files">DOSSIERS D\'AFFAIRE</string>
+    <string name="investigations">Enquêtes</string>
+    <string name="manage_investigations_sub">Gérer et consulter les dossiers d\'enquête.</string>
+    <string name="new_case_btn">+ NOUVELLE AFFAIRE</string>
+    <string name="no_cases_empty">Aucune affaire pour le moment.\nVos dossiers d\'enquête apparaîtront ici.</string>
+
+    <string name="back_to_cases">‹ RETOUR AUX AFFAIRES</string>
+    <string name="new_investigation">NOUVELLE ENQUÊTE</string>
+    <string name="create_case_heading">Créer une Affaire</string>
+    <string name="case_title_label">Titre de l\'affaire *</string>
+    <string name="enter_case_title_hint">Saisir le titre de l\'affaire</string>
+    <string name="category_label">Catégorie *</string>
+    <string name="category_hint">Exemple: Personne disparue</string>
+    <string name="priority_label">Priorité *</string>
+    <string name="priority_hint">Basse / Moyenne / Haute / Critique</string>
+    <string name="location_label">Lieu *</string>
+    <string name="enter_location_hint">Saisir le lieu général</string>
+    <string name="description_label">Description</string>
+    <string name="case_description_hint">Ajouter un résumé de l\'affaire...</string>
+    <string name="save_case">ENREGISTRER L\'AFFAIRE</string>
+
+    <string name="investigation_record">DOSSIER D\'ENQUÊTE</string>
+    <string name="case_overview">APERÇU DE L\'AFFAIRE</string>
+    <string name="case_status">STATUT DE L\'AFFAIRE</string>
+    <string name="status_label">Statut</string>
+    <string name="date_created">DATE DE CRÉATION</string>
+    <string name="edit_case">ÉDITER L\'AFFAIRE</string>
+    <string name="open_board">OUVRIR LE TABLEAU D\'INVESTIGATION</string>
+    <string name="manage_evidence">GÉRER LES PREUVES</string>
+    <string name="manage_suspects">GÉRER LES SUSPECTS</string>
+    <string name="manage_witnesses">GÉRER LES TÉMOINS</string>
+    <string name="manage_reports">RAPPORTS D\'ENQUÊTE &amp; EXPORT PDF</string>
+
+    <!-- COMMON ACTIONS -->
+    <string name="back">‹ RETOUR</string>
+    <string name="cancel">ANNULER</string>
+    <string name="save">ENREGISTRER</string>
+    <string name="edit_action">ÉDITER</string>
+    <string name="delete_action">SUPPRIMER</string>
 </resources>
