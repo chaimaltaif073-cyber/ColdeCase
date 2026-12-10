@@ -2,37 +2,32 @@ package com.coldcase.app;
 
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
-import android.widget.EditText;
-import android.widget.Spinner;
-import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.coldcase.app.databinding.ActivityAddWitnessBinding;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class AddWitnessActivity extends AppCompatActivity {
+public class AddWitnessActivity extends BaseActivity {
 
-    private EditText nameInput;
-    private EditText ageInput;
-    private EditText contactInput;
-    private Spinner reliabilitySpinner;
-    private EditText interviewDateInput;
-    private EditText statementInput;
+    private ActivityAddWitnessBinding binding;
 
     private int caseId;
     private int witnessId = -1;
 
     private Witness existingWitness;
+    private WitnessViewModel witnessViewModel;
 
-    private final ExecutorService executor =
-            Executors.newSingleThreadExecutor();
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_add_witness);
+        binding = ActivityAddWitnessBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
         caseId = getIntent().getIntExtra("CASE_ID", -1);
         witnessId = getIntent().getIntExtra("WITNESS_ID", -1);
@@ -43,12 +38,7 @@ public class AddWitnessActivity extends AppCompatActivity {
             return;
         }
 
-        nameInput = findViewById(R.id.witnessNameInput);
-        ageInput = findViewById(R.id.witnessAgeInput);
-        contactInput = findViewById(R.id.witnessContactInput);
-        reliabilitySpinner = findViewById(R.id.witnessReliabilitySpinner);
-        interviewDateInput = findViewById(R.id.witnessInterviewDateInput);
-        statementInput = findViewById(R.id.witnessStatementInput);
+        witnessViewModel = new ViewModelProvider(this).get(WitnessViewModel.class);
 
         String[] reliabilities = {
                 "High",
@@ -62,18 +52,11 @@ public class AddWitnessActivity extends AppCompatActivity {
                 android.R.layout.simple_spinner_item,
                 reliabilities
         );
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        binding.witnessReliabilitySpinner.setAdapter(spinnerAdapter);
 
-        spinnerAdapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
-        );
-
-        reliabilitySpinner.setAdapter(spinnerAdapter);
-
-        findViewById(R.id.addWitnessBackButton)
-                .setOnClickListener(v -> finish());
-
-        findViewById(R.id.saveWitnessButton)
-                .setOnClickListener(v -> saveWitness());
+        binding.addWitnessBackButton.setOnClickListener(v -> finish());
+        binding.saveWitnessButton.setOnClickListener(v -> saveWitness());
 
         if (witnessId != -1) {
             loadWitnessForEditing();
@@ -81,32 +64,25 @@ public class AddWitnessActivity extends AppCompatActivity {
     }
 
     private void loadWitnessForEditing() {
-
         executor.execute(() -> {
-            existingWitness = CaseDatabase
-                    .getDatabase(getApplicationContext())
+            existingWitness = CaseDatabase.getDatabase(getApplicationContext())
                     .witnessDao()
                     .getWitnessById(witnessId);
 
             runOnUiThread(() -> {
-
                 if (existingWitness == null) {
-                    Toast.makeText(
-                            this,
-                            "Witness record not found.",
-                            Toast.LENGTH_SHORT
-                    ).show();
+                    Toast.makeText(this, "Witness record not found.", Toast.LENGTH_SHORT).show();
                     finish();
                     return;
                 }
 
-                nameInput.setText(existingWitness.getName());
+                binding.witnessNameInput.setText(existingWitness.getName());
                 if (existingWitness.getAge() > 0) {
-                    ageInput.setText(String.valueOf(existingWitness.getAge()));
+                    binding.witnessAgeInput.setText(String.valueOf(existingWitness.getAge()));
                 }
-                contactInput.setText(existingWitness.getContact());
-                interviewDateInput.setText(existingWitness.getInterviewDate());
-                statementInput.setText(existingWitness.getStatement());
+                binding.witnessContactInput.setText(existingWitness.getContact());
+                binding.witnessInterviewDateInput.setText(existingWitness.getInterviewDate());
+                binding.witnessStatementInput.setText(existingWitness.getStatement());
 
                 String[] reliabilities = {
                         "High",
@@ -117,35 +93,33 @@ public class AddWitnessActivity extends AppCompatActivity {
 
                 for (int i = 0; i < reliabilities.length; i++) {
                     if (reliabilities[i].equalsIgnoreCase(existingWitness.getReliability())) {
-                        reliabilitySpinner.setSelection(i);
+                        binding.witnessReliabilitySpinner.setSelection(i);
                         break;
                     }
                 }
 
-                TextView heading = findViewById(R.id.addWitnessHeading);
-                heading.setText("EDIT WITNESS");
+                binding.addWitnessHeading.setText("EDIT WITNESS");
             });
         });
     }
 
     private void saveWitness() {
-
-        String name = nameInput.getText().toString().trim();
-        String ageStr = ageInput.getText().toString().trim();
-        String contact = contactInput.getText().toString().trim();
-        String reliability = reliabilitySpinner.getSelectedItem().toString();
-        String interviewDate = interviewDateInput.getText().toString().trim();
-        String statement = statementInput.getText().toString().trim();
+        String name = binding.witnessNameInput.getText().toString().trim();
+        String ageStr = binding.witnessAgeInput.getText().toString().trim();
+        String contact = binding.witnessContactInput.getText().toString().trim();
+        String reliability = binding.witnessReliabilitySpinner.getSelectedItem().toString();
+        String interviewDate = binding.witnessInterviewDateInput.getText().toString().trim();
+        String statement = binding.witnessStatementInput.getText().toString().trim();
 
         if (name.isEmpty()) {
-            nameInput.setError("Enter witness full name.");
-            nameInput.requestFocus();
+            binding.witnessNameInput.setError("Enter witness full name.");
+            binding.witnessNameInput.requestFocus();
             return;
         }
 
         if (statement.isEmpty()) {
-            statementInput.setError("Enter witness statement.");
-            statementInput.requestFocus();
+            binding.witnessStatementInput.setError("Enter witness statement.");
+            binding.witnessStatementInput.requestFocus();
             return;
         }
 
@@ -154,59 +128,36 @@ public class AddWitnessActivity extends AppCompatActivity {
             try {
                 age = Integer.parseInt(ageStr);
             } catch (NumberFormatException e) {
-                ageInput.setError("Enter a valid age.");
-                ageInput.requestFocus();
+                binding.witnessAgeInput.setError("Enter a valid age.");
+                binding.witnessAgeInput.requestFocus();
                 return;
             }
         }
 
         int finalAge = age;
 
-        executor.execute(() -> {
+        if (witnessId == -1) {
+            Witness witness = new Witness(
+                    caseId, name, finalAge, contact, statement, reliability, interviewDate, System.currentTimeMillis()
+            );
 
-            WitnessDao dao = CaseDatabase
-                    .getDatabase(getApplicationContext())
-                    .witnessDao();
-
-            if (witnessId == -1) {
-
-                Witness witness = new Witness(
-                        caseId,
-                        name,
-                        finalAge,
-                        contact,
-                        statement,
-                        reliability,
-                        interviewDate,
-                        System.currentTimeMillis()
-                );
-
-                dao.insert(witness);
-
-            } else {
-
-                existingWitness.setName(name);
-                existingWitness.setAge(finalAge);
-                existingWitness.setContact(contact);
-                existingWitness.setReliability(reliability);
-                existingWitness.setInterviewDate(interviewDate);
-                existingWitness.setStatement(statement);
-
-                dao.update(existingWitness);
-            }
-
-            runOnUiThread(() -> {
-                Toast.makeText(
-                        this,
-                        witnessId == -1
-                                ? "Witness added successfully."
-                                : "Witness record updated successfully.",
-                        Toast.LENGTH_SHORT
-                ).show();
-
+            witnessViewModel.insert(witness, () -> {
+                Toast.makeText(this, "Witness added successfully.", Toast.LENGTH_SHORT).show();
                 finish();
             });
-        });
+        } else {
+            existingWitness.setName(name);
+            existingWitness.setAge(finalAge);
+            existingWitness.setContact(contact);
+            existingWitness.setReliability(reliability);
+            existingWitness.setInterviewDate(interviewDate);
+            existingWitness.setStatement(statement);
+
+            witnessViewModel.update(existingWitness, () -> {
+                Toast.makeText(this, "Witness record updated successfully.", Toast.LENGTH_SHORT).show();
+                finish();
+            });
+        }
     }
 
     @Override

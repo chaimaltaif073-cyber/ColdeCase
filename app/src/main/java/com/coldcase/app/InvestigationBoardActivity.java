@@ -1,52 +1,44 @@
 package com.coldcase.app;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import android.widget.Toast;
-
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-import java.util.ArrayList;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import android.net.Uri;
 import android.widget.ImageView;
-import android.view.ViewGroup;
-import android.graphics.Color;
-import android.util.TypedValue;
+import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.coldcase.app.databinding.ActivityInvestigationBoardBinding;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-public class InvestigationBoardActivity extends AppCompatActivity {
+public class InvestigationBoardActivity extends BaseActivity {
 
-    private final ExecutorService executor =
-            Executors.newSingleThreadExecutor();
+    private ActivityInvestigationBoardBinding binding;
 
     private int caseId;
 
-    private RecyclerView recyclerView;
-    private TextView emptyState;
-    private TextView boardTitle;
-    private TextView boardNumber;
-
     private BoardTaskAdapter adapter;
     private BoardPhotoAdapter photoAdapter;
+
+    private BoardTaskViewModel boardTaskViewModel;
+    private BoardPhotoViewModel boardPhotoViewModel;
+    private CaseViewModel caseViewModel;
 
     private ActivityResultLauncher<String> photoPicker;
     private ActivityResultLauncher<String> boardPhotoPicker;
@@ -57,8 +49,7 @@ public class InvestigationBoardActivity extends AppCompatActivity {
     private String selectedTaskPhotoPath = null;
     private String selectedBoardPhotoPath = null;
 
-    private RecyclerView photosRecyclerView;
-    private TextView emptyBoardPhotos;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,15 +61,11 @@ public class InvestigationBoardActivity extends AppCompatActivity {
                     if (uri != null) {
                         executor.execute(() -> {
                             String savedPath = saveImageToInternalStorage(uri);
-
                             runOnUiThread(() -> {
                                 if (savedPath != null) {
                                     selectedTaskPhotoPath = savedPath;
-
                                     if (taskPhotoPreview != null) {
-                                        taskPhotoPreview.setImageURI(
-                                                Uri.fromFile(new File(savedPath))
-                                        );
+                                        taskPhotoPreview.setImageURI(Uri.fromFile(new File(savedPath)));
                                         taskPhotoPreview.setVisibility(View.VISIBLE);
                                     }
                                 }
@@ -94,15 +81,11 @@ public class InvestigationBoardActivity extends AppCompatActivity {
                     if (uri != null) {
                         executor.execute(() -> {
                             String savedPath = saveImageToInternalStorage(uri);
-
                             runOnUiThread(() -> {
                                 if (savedPath != null) {
                                     selectedBoardPhotoPath = savedPath;
-
                                     if (dialogPhotoPreview != null) {
-                                        dialogPhotoPreview.setImageURI(
-                                                Uri.fromFile(new File(savedPath))
-                                        );
+                                        dialogPhotoPreview.setImageURI(Uri.fromFile(new File(savedPath)));
                                         dialogPhotoPreview.setVisibility(View.VISIBLE);
                                     }
                                 }
@@ -112,192 +95,134 @@ public class InvestigationBoardActivity extends AppCompatActivity {
                 }
         );
 
-        setContentView(R.layout.activity_investigation_board);
+        binding = ActivityInvestigationBoardBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
         caseId = getIntent().getIntExtra("CASE_ID", -1);
 
         if (caseId == -1) {
-            Toast.makeText(this, "Invalid case identifier.",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Invalid case identifier.", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
 
-        recyclerView = findViewById(R.id.boardTasksRecyclerView);
-        emptyState = findViewById(R.id.emptyBoardState);
-        boardTitle = findViewById(R.id.boardCaseTitle);
-        boardNumber = findViewById(R.id.boardCaseNumber);
+        // ViewModels
+        boardTaskViewModel = new ViewModelProvider(this).get(BoardTaskViewModel.class);
+        boardPhotoViewModel = new ViewModelProvider(this).get(BoardPhotoViewModel.class);
+        caseViewModel = new ViewModelProvider(this).get(CaseViewModel.class);
 
-        recyclerView.setLayoutManager(
-                new LinearLayoutManager(
-                        this,
-                        LinearLayoutManager.HORIZONTAL,
-                        false
-                )
+        // RecyclerViews
+        binding.boardTasksRecyclerView.setLayoutManager(
+                new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         );
-        adapter = new BoardTaskAdapter(
-                new BoardTaskAdapter.TaskActions() {
-
-                    @Override
-                    public void onChangeStatus(BoardTask task) {
-                        changeTaskStatus(task);
-                    }
-
-                    @Override
-                    public void onDelete(BoardTask task) {
-                        confirmDelete(task);
-                    }
-                }
-        );
-
-        recyclerView.setAdapter(adapter);
-
-        photosRecyclerView = findViewById(R.id.boardPhotosRecyclerView);
-        emptyBoardPhotos = findViewById(R.id.emptyBoardPhotos);
-        photosRecyclerView.setLayoutManager(
-                new LinearLayoutManager(
-                        this,
-                        LinearLayoutManager.HORIZONTAL,
-                        false
-                )
-        );
-
-        photoAdapter = new BoardPhotoAdapter(new BoardPhotoAdapter.PhotoActions() {
+        adapter = new BoardTaskAdapter(new BoardTaskAdapter.TaskActions() {
             @Override
-            public void onDelete(BoardPhoto photo) {
-                confirmDeletePhoto(photo);
+            public void onChangeStatus(BoardTask task) {
+                changeTaskStatus(task);
+            }
+
+            @Override
+            public void onDelete(BoardTask task) {
+                confirmDelete(task);
             }
         });
-        photosRecyclerView.setAdapter(photoAdapter);
+        binding.boardTasksRecyclerView.setAdapter(adapter);
 
-        findViewById(R.id.boardBackButton)
-                .setOnClickListener(v -> finish());
+        binding.boardPhotosRecyclerView.setLayoutManager(
+                new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        );
+        photoAdapter = new BoardPhotoAdapter(photo -> confirmDeletePhoto(photo));
+        binding.boardPhotosRecyclerView.setAdapter(photoAdapter);
 
-        findViewById(R.id.addBoardTaskButton)
-                .setOnClickListener(v -> showAddTaskDialog());
+        // LiveData Observation
+        boardTaskViewModel.getTasksListLiveData().observe(this, tasks -> {
+            if (tasks == null) return;
+            adapter.setTasks(tasks);
 
-        findViewById(R.id.addBoardPhotoButton)
-                .setOnClickListener(v -> showAddPhotoDialog());
+            int totalTasks = tasks.size();
+            int completedTasks = 0;
+            for (BoardTask t : tasks) {
+                if ("Completed".equalsIgnoreCase(t.getStatus()) || "Done".equalsIgnoreCase(t.getStatus())) {
+                    completedTasks++;
+                }
+            }
+            int progressPercent = totalTasks > 0 ? (completedTasks * 100) / totalTasks : 0;
 
-        findViewById(R.id.viewFinalBoardButton)
-                .setOnClickListener(v -> {
-                    Intent intent = new Intent(InvestigationBoardActivity.this, FinalCrimeBoardActivity.class);
-                    intent.putExtra("CASE_ID", caseId);
-                    startActivity(intent);
-                });
+            String caseNum = binding.boardCaseNumber.getText().toString();
+            if (caseNum.contains("•")) {
+                caseNum = caseNum.split("•")[0].trim();
+            }
+            binding.boardCaseNumber.setText(caseNum + " • Progress: " + progressPercent + "% (" + completedTasks + "/" + totalTasks + " tasks)");
 
-        loadCaseHeader();
-        loadTasks();
-        loadPhotos();
+            boolean isEmpty = tasks.isEmpty();
+            binding.emptyBoardState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+            binding.boardTasksRecyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        });
+
+        boardPhotoViewModel.getPhotosListLiveData().observe(this, photos -> {
+            if (photos == null) return;
+            photoAdapter.setPhotos(photos);
+
+            boolean isEmpty = photos.isEmpty();
+            binding.emptyBoardPhotos.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+            binding.boardPhotosRecyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        });
+
+        caseViewModel.getSingleCaseLiveData().observe(this, item -> {
+            if (item == null) {
+                Toast.makeText(this, "Case not found.", Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
+            binding.boardCaseTitle.setText(item.getTitle());
+            binding.boardCaseNumber.setText(item.getCaseNumber());
+        });
+
+        // Navigation
+        binding.boardBackButton.setOnClickListener(v -> finish());
+        binding.addBoardTaskButton.setOnClickListener(v -> showAddTaskDialog());
+        binding.addBoardPhotoButton.setOnClickListener(v -> showAddPhotoDialog());
+        binding.viewFinalBoardButton.setOnClickListener(v -> {
+            Intent intent = new Intent(InvestigationBoardActivity.this, FinalCrimeBoardActivity.class);
+            intent.putExtra("CASE_ID", caseId);
+            startActivity(intent);
+        });
+
+        loadData();
+    }
+
+    private void loadData() {
+        caseViewModel.loadCaseById(caseId);
+        boardTaskViewModel.loadTasksForCase(caseId);
+        boardPhotoViewModel.loadPhotosForCase(caseId);
     }
 
     private String saveImageToInternalStorage(Uri imageUri) {
         try {
             File directory = new File(getFilesDir(), "board_photos");
-
             if (!directory.exists() && !directory.mkdirs()) {
                 return null;
             }
 
-            File destination = new File(
-                    directory,
-                    "photo_" + System.currentTimeMillis() + ".jpg"
-            );
+            File destination = new File(directory, "photo_" + System.currentTimeMillis() + ".jpg");
+            InputStream inputStream = getContentResolver().openInputStream(imageUri);
+            if (inputStream == null) return null;
 
-            InputStream inputStream =
-                    getContentResolver().openInputStream(imageUri);
-
-            if (inputStream == null) {
-                return null;
-            }
-
-            try (InputStream input = inputStream;
-                 OutputStream output = new FileOutputStream(destination)) {
-
+            try (InputStream input = inputStream; OutputStream output = new FileOutputStream(destination)) {
                 byte[] buffer = new byte[8192];
                 int length;
-
                 while ((length = input.read(buffer)) != -1) {
                     output.write(buffer, 0, length);
                 }
             }
-
             return destination.getAbsolutePath();
-
         } catch (Exception e) {
             e.printStackTrace();
             return null;
         }
     }
 
-    private void loadCaseHeader() {
-        executor.execute(() -> {
-            Case item = CaseDatabase.getDatabase(getApplicationContext())
-                    .caseDao()
-                    .getCaseById(caseId);
-
-            runOnUiThread(() -> {
-                if (item == null) {
-                    Toast.makeText(this, "Case not found.",
-                            Toast.LENGTH_SHORT).show();
-                    finish();
-                    return;
-                }
-
-                boardTitle.setText(item.getTitle());
-                boardNumber.setText(item.getCaseNumber());
-            });
-        });
-    }
-
-    private void loadTasks() {
-        executor.execute(() -> {
-            List<BoardTask> tasks =
-                    CaseDatabase.getDatabase(getApplicationContext())
-                            .boardTaskDao()
-                            .getTasksForCase(caseId);
-
-            runOnUiThread(() -> {
-                adapter.setTasks(tasks);
-
-                boolean isEmpty = tasks.isEmpty();
-
-                emptyState.setVisibility(
-                        isEmpty ? View.VISIBLE : View.GONE
-                );
-
-                recyclerView.setVisibility(
-                        isEmpty ? View.GONE : View.VISIBLE
-                );
-            });
-        });
-    }
-
-    private void loadPhotos() {
-        executor.execute(() -> {
-            List<BoardPhoto> photos =
-                    CaseDatabase.getDatabase(getApplicationContext())
-                            .boardPhotoDao()
-                            .getPhotosForCase(caseId);
-
-            runOnUiThread(() -> {
-                photoAdapter.setPhotos(photos);
-
-                boolean isEmpty = photos.isEmpty();
-
-                emptyBoardPhotos.setVisibility(
-                        isEmpty ? View.VISIBLE : View.GONE
-                );
-
-                photosRecyclerView.setVisibility(
-                        isEmpty ? View.GONE : View.VISIBLE
-                );
-            });
-        });
-    }
-
     private void showAddTaskDialog() {
-
         selectedTaskPhotoPath = null;
 
         LinearLayout layout = new LinearLayout(this);
@@ -311,9 +236,7 @@ public class InvestigationBoardActivity extends AppCompatActivity {
         EditText descriptionInput = new EditText(this);
         descriptionInput.setHint("Task description");
         descriptionInput.setMinLines(3);
-        descriptionInput.setGravity(
-                android.view.Gravity.TOP
-        );
+        descriptionInput.setGravity(android.view.Gravity.TOP);
         layout.addView(descriptionInput);
 
         Button choosePhotoButton = new Button(this);
@@ -324,67 +247,43 @@ public class InvestigationBoardActivity extends AppCompatActivity {
         taskPhotoPreview.setVisibility(View.GONE);
         taskPhotoPreview.setScaleType(ImageView.ScaleType.CENTER_CROP);
 
-        LinearLayout.LayoutParams imageParams =
-                new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        220
-                );
-
+        LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 220
+        );
         imageParams.topMargin = 12;
         layout.addView(taskPhotoPreview, imageParams);
 
-        choosePhotoButton.setOnClickListener(v ->
-                photoPicker.launch("image/*")
-        );
+        choosePhotoButton.setOnClickListener(v -> photoPicker.launch("image/*"));
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Add Board Task")
                 .setView(layout)
                 .setPositiveButton("ADD TASK", null)
-                .setNegativeButton("CANCEL", (d, which) -> {
-                    taskPhotoPreview = null;
-                })
+                .setNegativeButton("CANCEL", (d, which) -> taskPhotoPreview = null)
                 .create();
 
         dialog.setOnShowListener(d -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                String title = titleInput.getText().toString().trim();
+                String description = descriptionInput.getText().toString().trim();
 
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                    .setOnClickListener(v -> {
+                if (title.isEmpty()) {
+                    titleInput.setError("Title is required");
+                    return;
+                }
 
-                        String title = titleInput.getText()
-                                .toString().trim();
+                BoardTask task = new BoardTask(
+                        caseId, title, description, "Pending", "Medium",
+                        selectedTaskPhotoPath, System.currentTimeMillis()
+                );
 
-                        String description = descriptionInput.getText()
-                                .toString().trim();
+                boardTaskViewModel.insert(task, () -> {
+                    taskPhotoPreview = null;
+                    loadData();
+                });
 
-                        if (title.isEmpty()) {
-                            titleInput.setError("Title is required");
-                            return;
-                        }
-
-                        BoardTask task = new BoardTask(
-                                caseId,
-                                title,
-                                description,
-                                "Pending",
-                                "Medium",
-                                selectedTaskPhotoPath,
-                                System.currentTimeMillis()
-                        );
-
-                        executor.execute(() -> {
-                            CaseDatabase.getDatabase(getApplicationContext())
-                                    .boardTaskDao()
-                                    .insert(task);
-
-                            runOnUiThread(() -> {
-                                taskPhotoPreview = null;
-                                loadTasks();
-                            });
-                        });
-
-                        dialog.dismiss();
-                    });
+                dialog.dismiss();
+            });
         });
 
         dialog.show();
@@ -409,69 +308,48 @@ public class InvestigationBoardActivity extends AppCompatActivity {
         dialogPhotoPreview.setVisibility(View.GONE);
         dialogPhotoPreview.setScaleType(ImageView.ScaleType.CENTER_CROP);
 
-        LinearLayout.LayoutParams imageParams =
-                new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        220
-                );
-
+        LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 220
+        );
         imageParams.topMargin = 12;
         layout.addView(dialogPhotoPreview, imageParams);
 
-        choosePhotoButton.setOnClickListener(v ->
-                boardPhotoPicker.launch("image/*")
-        );
+        choosePhotoButton.setOnClickListener(v -> boardPhotoPicker.launch("image/*"));
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Pin Photo to Board")
                 .setView(layout)
                 .setPositiveButton("PIN PHOTO", null)
-                .setNegativeButton("CANCEL", (d, which) -> {
-                    dialogPhotoPreview = null;
-                })
+                .setNegativeButton("CANCEL", (d, which) -> dialogPhotoPreview = null)
                 .create();
 
         dialog.setOnShowListener(d -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                    .setOnClickListener(v -> {
-                        if (selectedBoardPhotoPath == null || selectedBoardPhotoPath.isEmpty()) {
-                            Toast.makeText(this, "Please choose a photo first", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                if (selectedBoardPhotoPath == null || selectedBoardPhotoPath.isEmpty()) {
+                    Toast.makeText(this, "Please choose a photo first", Toast.LENGTH_SHORT).show();
+                    return;
+                }
 
-                        String caption = captionInput.getText().toString().trim();
+                String caption = captionInput.getText().toString().trim();
 
-                        BoardPhoto photo = new BoardPhoto(
-                                caseId,
-                                selectedBoardPhotoPath,
-                                caption,
-                                0f,
-                                0f,
-                                System.currentTimeMillis()
-                        );
+                BoardPhoto photo = new BoardPhoto(
+                        caseId, selectedBoardPhotoPath, caption, 0f, 0f, System.currentTimeMillis()
+                );
 
-                        executor.execute(() -> {
-                            CaseDatabase.getDatabase(getApplicationContext())
-                                    .boardPhotoDao()
-                                    .insert(photo);
+                boardPhotoViewModel.insert(photo, () -> {
+                    dialogPhotoPreview = null;
+                    loadData();
+                });
 
-                            runOnUiThread(() -> {
-                                dialogPhotoPreview = null;
-                                loadPhotos();
-                            });
-                        });
-
-                        dialog.dismiss();
-                    });
+                dialog.dismiss();
+            });
         });
 
         dialog.show();
     }
 
     private void changeTaskStatus(BoardTask task) {
-
         String nextStatus;
-
         if ("Pending".equals(task.getStatus())) {
             nextStatus = "In Progress";
         } else if ("In Progress".equals(task.getStatus())) {
@@ -479,40 +357,20 @@ public class InvestigationBoardActivity extends AppCompatActivity {
         } else {
             nextStatus = "Pending";
         }
-
         task.setStatus(nextStatus);
 
-        executor.execute(() -> {
-            CaseDatabase.getDatabase(getApplicationContext())
-                    .boardTaskDao()
-                    .update(task);
-
-            runOnUiThread(() -> loadTasks());
-        });
+        boardTaskViewModel.update(task, () -> loadData());
     }
 
     private void confirmDelete(BoardTask task) {
-
         new AlertDialog.Builder(this)
                 .setTitle("Delete task")
                 .setMessage("Delete this task from the board?")
                 .setNegativeButton("CANCEL", null)
                 .setPositiveButton("DELETE", (dialog, which) -> {
-
-                    executor.execute(() -> {
-                        CaseDatabase.getDatabase(getApplicationContext())
-                                .boardTaskDao()
-                                .delete(task);
-
-                        runOnUiThread(() -> {
-                            loadTasks();
-
-                            Toast.makeText(
-                                    this,
-                                    "Task deleted.",
-                                    Toast.LENGTH_SHORT
-                            ).show();
-                        });
+                    boardTaskViewModel.delete(task, () -> {
+                        loadData();
+                        Toast.makeText(this, "Task deleted.", Toast.LENGTH_SHORT).show();
                     });
                 })
                 .show();
@@ -524,18 +382,20 @@ public class InvestigationBoardActivity extends AppCompatActivity {
                 .setMessage("Remove this pinned photo from the investigation board?")
                 .setNegativeButton("CANCEL", null)
                 .setPositiveButton("REMOVE", (dialog, which) -> {
-                    executor.execute(() -> {
-                        CaseDatabase.getDatabase(getApplicationContext())
-                                .boardPhotoDao()
-                                .delete(photo);
-
-                        runOnUiThread(() -> {
-                            loadPhotos();
-                            Toast.makeText(this, "Photo removed.", Toast.LENGTH_SHORT).show();
-                        });
+                    boardPhotoViewModel.delete(photo, () -> {
+                        loadData();
+                        Toast.makeText(this, "Photo removed.", Toast.LENGTH_SHORT).show();
                     });
                 })
                 .show();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (caseId != -1 && boardTaskViewModel != null) {
+            loadData();
+        }
     }
 
     @Override

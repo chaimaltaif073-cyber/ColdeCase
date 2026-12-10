@@ -2,37 +2,33 @@ package com.coldcase.app;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.TextView;
+import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
+import com.coldcase.app.databinding.ActivitySuspectsBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-public class SuspectsActivity extends AppCompatActivity {
+public class SuspectsActivity extends BaseActivity {
+
+    private ActivitySuspectsBinding binding;
 
     private int caseId;
-
-    private TextView caseTitle;
-    private TextView emptyState;
-    private RecyclerView recyclerView;
-
     private SuspectAdapter adapter;
 
-    private final ExecutorService executor =
-            Executors.newSingleThreadExecutor();
+    private SuspectViewModel suspectViewModel;
+    private CaseViewModel caseViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_suspects);
+
+        binding = ActivitySuspectsBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
         caseId = getIntent().getIntExtra("CASE_ID", -1);
 
@@ -42,65 +38,47 @@ public class SuspectsActivity extends AppCompatActivity {
             return;
         }
 
-        caseTitle = findViewById(R.id.suspectsCaseTitle);
-        emptyState = findViewById(R.id.suspectsEmptyState);
-        recyclerView = findViewById(R.id.suspectsRecyclerView);
+        // ViewModels
+        suspectViewModel = new ViewModelProvider(this).get(SuspectViewModel.class);
+        caseViewModel = new ViewModelProvider(this).get(CaseViewModel.class);
 
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        // RecyclerView
+        binding.suspectsRecyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        adapter = new SuspectAdapter(
-                new ArrayList<>(),
-                this::showSuspectOptions
-        );
+        adapter = new SuspectAdapter(this::showSuspectOptions);
+        binding.suspectsRecyclerView.setAdapter(adapter);
 
-        recyclerView.setAdapter(adapter);
+        // Observe suspects list
+        suspectViewModel.getSuspectsListLiveData().observe(this, list -> {
+            if (list == null) {
+                list = new ArrayList<>();
+            }
 
-        findViewById(R.id.suspectsBackButton)
-                .setOnClickListener(v -> finish());
+            adapter.submitList(new ArrayList<>(list));
 
-        findViewById(R.id.addSuspectButton)
-                .setOnClickListener(v -> openAddSuspect());
+            boolean isEmpty = list.isEmpty();
 
-        loadCaseTitle();
-        loadSuspects();
+            binding.suspectsEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+            binding.suspectsRecyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        });
+
+        // Observe case information
+        caseViewModel.getSingleCaseLiveData().observe(this, item -> {
+            if (item != null) {
+                binding.suspectsCaseTitle.setText(item.getTitle());
+            }
+        });
+
+        // Buttons
+        binding.suspectsBackButton.setOnClickListener(v -> finish());
+        binding.addSuspectButton.setOnClickListener(v -> openAddSuspect());
+
+        loadData();
     }
 
-    private void loadCaseTitle() {
-        executor.execute(() -> {
-            Case item = CaseDatabase
-                    .getDatabase(getApplicationContext())
-                    .caseDao()
-                    .getCaseById(caseId);
-
-            runOnUiThread(() -> {
-                if (item != null) {
-                    caseTitle.setText(item.getTitle());
-                }
-            });
-        });
-    }
-
-    private void loadSuspects() {
-        executor.execute(() -> {
-            List<Suspect> list = CaseDatabase
-                    .getDatabase(getApplicationContext())
-                    .suspectDao()
-                    .getSuspectsForCase(caseId);
-
-            runOnUiThread(() -> {
-                adapter.setSuspectList(list);
-
-                boolean isEmpty = list == null || list.isEmpty();
-
-                emptyState.setVisibility(
-                        isEmpty ? TextView.VISIBLE : TextView.GONE
-                );
-
-                recyclerView.setVisibility(
-                        isEmpty ? RecyclerView.GONE : RecyclerView.VISIBLE
-                );
-            });
-        });
+    private void loadData() {
+        caseViewModel.loadCaseById(caseId);
+        suspectViewModel.loadSuspectsByCase(caseId);
     }
 
     private void openAddSuspect() {
@@ -110,7 +88,6 @@ public class SuspectsActivity extends AppCompatActivity {
     }
 
     private void showSuspectOptions(Suspect suspect) {
-
         String[] options = {
                 "View / Edit",
                 "Delete"
@@ -119,18 +96,11 @@ public class SuspectsActivity extends AppCompatActivity {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(suspect.getName())
                 .setItems(options, (dialog, which) -> {
-
                     if (which == 0) {
-                        Intent intent = new Intent(
-                                this,
-                                AddSuspectActivity.class
-                        );
-
+                        Intent intent = new Intent(this, AddSuspectActivity.class);
                         intent.putExtra("CASE_ID", caseId);
                         intent.putExtra("SUSPECT_ID", suspect.getId());
-
                         startActivity(intent);
-
                     } else if (which == 1) {
                         confirmDelete(suspect);
                     }
@@ -140,27 +110,18 @@ public class SuspectsActivity extends AppCompatActivity {
     }
 
     private void confirmDelete(Suspect suspect) {
-
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Delete suspect")
                 .setMessage("Do you really want to delete this suspect record?")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (dialog, which) -> {
+                    suspectViewModel.delete(suspect, () -> {
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
 
-                    executor.execute(() -> {
-                        CaseDatabase.getDatabase(getApplicationContext())
-                                .suspectDao()
-                                .delete(suspect);
-
-                        runOnUiThread(() -> {
-                            Toast.makeText(
-                                    this,
-                                    "Suspect deleted.",
-                                    Toast.LENGTH_SHORT
-                            ).show();
-
-                            loadSuspects();
-                        });
+                        Toast.makeText(this, "Suspect deleted.", Toast.LENGTH_SHORT).show();
+                        loadData();
                     });
                 })
                 .show();
@@ -170,14 +131,8 @@ public class SuspectsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
 
-        if (caseId != -1) {
-            loadSuspects();
+        if (caseId != -1 && suspectViewModel != null) {
+            loadData();
         }
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
     }
 }

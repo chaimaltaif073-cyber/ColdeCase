@@ -8,45 +8,50 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 
-public class BoardTaskAdapter
-        extends RecyclerView.Adapter<BoardTaskAdapter.TaskViewHolder> {
+public class BoardTaskAdapter extends ListAdapter<BoardTask, BoardTaskAdapter.TaskViewHolder> {
 
     public interface TaskActions {
         void onChangeStatus(BoardTask task);
         void onDelete(BoardTask task);
     }
 
-    private final List<BoardTask> tasks = new ArrayList<>();
     private final TaskActions actions;
 
+    public static final DiffUtil.ItemCallback<BoardTask> DIFF_CALLBACK = new DiffUtil.ItemCallback<BoardTask>() {
+        @Override
+        public boolean areItemsTheSame(@NonNull BoardTask oldItem, @NonNull BoardTask newItem) {
+            return oldItem.getId() == newItem.getId();
+        }
+
+        @Override
+        public boolean areContentsTheSame(@NonNull BoardTask oldItem, @NonNull BoardTask newItem) {
+            return oldItem.getTitle().equals(newItem.getTitle())
+                    && oldItem.getStatus().equals(newItem.getStatus())
+                    && oldItem.getPriority().equals(newItem.getPriority());
+        }
+    };
+
     public BoardTaskAdapter(TaskActions actions) {
+        super(DIFF_CALLBACK);
         this.actions = actions;
     }
 
     public void setTasks(List<BoardTask> newTasks) {
-        tasks.clear();
-
-        if (newTasks != null) {
-            tasks.addAll(newTasks);
-        }
-
-        notifyDataSetChanged();
+        submitList(newTasks);
     }
 
     @NonNull
     @Override
-    public TaskViewHolder onCreateViewHolder(
-            @NonNull ViewGroup parent,
-            int viewType
-    ) {
+    public TaskViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_board_task, parent, false);
 
@@ -54,34 +59,21 @@ public class BoardTaskAdapter
     }
 
     @Override
-    public void onBindViewHolder(
-            @NonNull TaskViewHolder holder,
-            int position
-    ) {
-        BoardTask task = tasks.get(position);
+    public void onBindViewHolder(@NonNull TaskViewHolder holder, int position) {
+        BoardTask task = getItem(position);
 
         holder.title.setText(task.getTitle());
         holder.description.setText(task.getDescription());
 
-        String status = task.getStatus() == null
-                ? "Pending"
-                : task.getStatus();
-
+        String status = task.getStatus() == null ? "Pending" : task.getStatus();
         holder.status.setText(status.toUpperCase());
 
-        String priority = task.getPriority() == null
-                ? "Medium"
-                : task.getPriority();
-
-        holder.priority.setText(
-                priority.toUpperCase() + " PRIORITY"
-        );
+        String priority = task.getPriority() == null ? "Medium" : task.getPriority();
+        holder.priority.setText(priority.toUpperCase() + " PRIORITY");
 
         String photoPath = task.getPhotoUri();
-
         if (photoPath != null && !photoPath.isEmpty()) {
             File photoFile = new File(photoPath);
-
             if (photoFile.exists()) {
                 holder.photo.setImageURI(Uri.fromFile(photoFile));
                 holder.photo.setVisibility(View.VISIBLE);
@@ -94,18 +86,8 @@ public class BoardTaskAdapter
             holder.photo.setVisibility(View.GONE);
         }
 
-        holder.changeStatusButton.setOnClickListener(v ->
-                actions.onChangeStatus(task)
-        );
-
-        holder.deleteButton.setOnClickListener(v ->
-                actions.onDelete(task)
-        );
-    }
-
-    @Override
-    public int getItemCount() {
-        return tasks.size();
+        holder.changeStatusButton.setOnClickListener(v -> actions.onChangeStatus(task));
+        holder.deleteButton.setOnClickListener(v -> actions.onDelete(task));
     }
 
     static class TaskViewHolder extends RecyclerView.ViewHolder {
@@ -126,14 +108,8 @@ public class BoardTaskAdapter
             description = itemView.findViewById(R.id.taskDescription);
             status = itemView.findViewById(R.id.taskStatus);
             priority = itemView.findViewById(R.id.taskPriority);
-
-            changeStatusButton = itemView.findViewById(
-                    R.id.changeTaskStatusButton
-            );
-
-            deleteButton = itemView.findViewById(
-                    R.id.deleteTaskButton
-            );
+            changeStatusButton = itemView.findViewById(R.id.changeTaskStatusButton);
+            deleteButton = itemView.findViewById(R.id.deleteTaskButton);
         }
     }
 }

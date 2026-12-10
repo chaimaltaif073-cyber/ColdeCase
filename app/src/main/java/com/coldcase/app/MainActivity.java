@@ -6,13 +6,11 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.navigation.NavigationView;
+import com.coldcase.app.databinding.ActivityMainBinding;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,62 +20,57 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends BaseActivity {
 
-    private DrawerLayout drawerLayout;
-    private NavigationView navigationView;
-
-    private TextView totalCasesText;
-    private TextView activeCasesText;
-    private TextView totalEvidenceText;
-    private TextView totalSuspectsText;
-
-    private RecyclerView recentCasesRecyclerView;
-    private View recentCasesEmptyState;
-
+    private ActivityMainBinding binding;
     private CaseAdapter caseAdapter;
+    private CaseViewModel caseViewModel;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
-        drawerLayout = findViewById(R.id.drawerLayout);
-        navigationView = findViewById(R.id.navigationView);
+        caseViewModel = new ViewModelProvider(this).get(CaseViewModel.class);
 
-        // Bind layout views
-        totalCasesText = findViewById(R.id.totalCases);
-        activeCasesText = findViewById(R.id.activeCases);
-        totalEvidenceText = findViewById(R.id.totalEvidence);
-        totalSuspectsText = findViewById(R.id.totalSuspects);
-
-        recentCasesRecyclerView = findViewById(R.id.recentCasesRecyclerView);
-        recentCasesEmptyState = findViewById(R.id.recentCasesEmptyState);
-
-        recentCasesRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        binding.recentCasesRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         caseAdapter = new CaseAdapter(new ArrayList<>(), this::openCaseDetails);
-        recentCasesRecyclerView.setAdapter(caseAdapter);
+        binding.recentCasesRecyclerView.setAdapter(caseAdapter);
+
+        caseViewModel.getCasesLiveData().observe(this, allCases -> {
+            if (allCases == null) {
+                allCases = new ArrayList<>();
+            }
+
+            List<Case> recentCases = new ArrayList<>();
+            int limit = Math.min(allCases.size(), 5);
+            recentCases.addAll(allCases.subList(0, limit));
+
+            caseAdapter.setCases(recentCases);
+
+            boolean isEmpty = recentCases.isEmpty();
+            binding.recentCasesEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+            binding.recentCasesRecyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        });
 
         // 3-Line Menu Button (☰)
-        View menuBtn = findViewById(R.id.menuButton);
-        if (menuBtn != null) {
-            menuBtn.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
-        }
+        binding.menuButton.setOnClickListener(v -> binding.drawerLayout.openDrawer(GravityCompat.START));
 
         // Navigation Drawer Item Listener
-        navigationView.setNavigationItemSelectedListener(item -> {
+        binding.navigationView.setNavigationItemSelectedListener(item -> {
             int id = item.getItemId();
 
             if (id == R.id.nav_dashboard) {
-                drawerLayout.closeDrawer(GravityCompat.START);
+                binding.drawerLayout.closeDrawer(GravityCompat.START);
             } else if (id == R.id.nav_cases) {
-                drawerLayout.closeDrawer(GravityCompat.START);
+                binding.drawerLayout.closeDrawer(GravityCompat.START);
                 openCasesList();
             } else if (id == R.id.nav_settings) {
-                drawerLayout.closeDrawer(GravityCompat.START);
+                binding.drawerLayout.closeDrawer(GravityCompat.START);
                 startActivity(new Intent(MainActivity.this, SettingsActivity.class));
             } else if (id == R.id.nav_logout) {
-                drawerLayout.closeDrawer(GravityCompat.START);
+                binding.drawerLayout.closeDrawer(GravityCompat.START);
                 performLogout();
             }
 
@@ -85,10 +78,10 @@ public class MainActivity extends BaseActivity {
         });
 
         // Quick action listeners
-        findViewById(R.id.cardBrowseCases).setOnClickListener(v -> openCasesList());
-        findViewById(R.id.cardNewCase).setOnClickListener(v -> openNewCase());
-        findViewById(R.id.viewAllCasesButton).setOnClickListener(v -> openCasesList());
-        findViewById(R.id.createFirstCaseButton).setOnClickListener(v -> openNewCase());
+        binding.cardBrowseCases.setOnClickListener(v -> openCasesList());
+        binding.cardNewCase.setOnClickListener(v -> openNewCase());
+        binding.viewAllCasesButton.setOnClickListener(v -> openCasesList());
+        binding.createFirstCaseButton.setOnClickListener(v -> openNewCase());
 
         updateAgentInfo();
     }
@@ -98,18 +91,14 @@ public class MainActivity extends BaseActivity {
         String matricule = prefs.getString(LoginActivity.KEY_CURRENT_MATRICULE, "AGENT");
         String name = prefs.getString(LoginActivity.KEY_CURRENT_NAME, "Agent Principal");
 
-        TextView currentAgentBadge = findViewById(R.id.currentAgentBadge);
-        if (currentAgentBadge != null) {
-            currentAgentBadge.setText("Agent Badge: " + matricule);
-        }
+        binding.currentAgentBadge.setText("Agent Badge: " + matricule);
 
-        View headerView = navigationView.getHeaderView(0);
+        View headerView = binding.navigationView.getHeaderView(0);
         if (headerView != null) {
-            TextView navName = headerView.findViewById(R.id.navHeaderAgentName);
-            TextView navMatricule = headerView.findViewById(R.id.navHeaderAgentMatricule);
-
-            if (navName != null) navName.setText(name);
-            if (navMatricule != null) navMatricule.setText("Badge: " + matricule);
+            com.coldcase.app.databinding.NavHeaderBinding headerBinding =
+                    com.coldcase.app.databinding.NavHeaderBinding.bind(headerView);
+            headerBinding.navHeaderAgentName.setText(name);
+            headerBinding.navHeaderAgentMatricule.setText("Badge: " + matricule);
         }
     }
 
@@ -142,6 +131,8 @@ public class MainActivity extends BaseActivity {
     }
 
     private void loadDashboardData() {
+        caseViewModel.loadAllCases();
+
         executor.execute(() -> {
             CaseDatabase db = CaseDatabase.getDatabase(getApplicationContext());
 
@@ -150,28 +141,13 @@ public class MainActivity extends BaseActivity {
             int totalEvidence = db.evidenceDao().getTotalEvidenceCount();
             int totalSuspects = db.suspectDao().getTotalSuspectCount();
 
-            List<Case> allCases = db.caseDao().getAllCases();
-
-            // Keep up to 5 most recent cases for dashboard
-            List<Case> recentCases = new ArrayList<>();
-            if (allCases != null) {
-                int limit = Math.min(allCases.size(), 5);
-                recentCases.addAll(allCases.subList(0, limit));
-            }
-
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
 
-                totalCasesText.setText(String.format(Locale.getDefault(), "%02d", totalCases));
-                activeCasesText.setText(String.format(Locale.getDefault(), "%02d", activeCases));
-                totalEvidenceText.setText(String.format(Locale.getDefault(), "%02d", totalEvidence));
-                totalSuspectsText.setText(String.format(Locale.getDefault(), "%02d", totalSuspects));
-
-                caseAdapter.setCases(recentCases);
-
-                boolean isEmpty = recentCases.isEmpty();
-                recentCasesEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
-                recentCasesRecyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+                binding.totalCases.setText(String.format(Locale.getDefault(), "%02d", totalCases));
+                binding.activeCases.setText(String.format(Locale.getDefault(), "%02d", activeCases));
+                binding.totalEvidence.setText(String.format(Locale.getDefault(), "%02d", totalEvidence));
+                binding.totalSuspects.setText(String.format(Locale.getDefault(), "%02d", totalSuspects));
             });
         });
     }

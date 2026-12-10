@@ -1,9 +1,20 @@
 package com.coldcase.app;
 
 import androidx.room.Entity;
+import androidx.room.ForeignKey;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "witnesses")
+@Entity(
+        tableName = "witnesses",
+        foreignKeys = @ForeignKey(
+                entity = Case.class,
+                parentColumns = "id",
+                childColumns = "caseId",
+                onDelete = ForeignKey.CASCADE
+        ),
+        indices = {@Index("caseId")}
+)
 public class Witness {
 
     @PrimaryKey(autoGenerate = true)

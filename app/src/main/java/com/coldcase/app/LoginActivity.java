@@ -4,13 +4,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import com.coldcase.app.databinding.ActivityLoginBinding;
 
 public class LoginActivity extends BaseActivity {
 
@@ -19,16 +17,13 @@ public class LoginActivity extends BaseActivity {
     public static final String KEY_CURRENT_MATRICULE = "current_matricule";
     public static final String KEY_CURRENT_NAME = "current_name";
 
-    private EditText matriculeInput;
-    private EditText passwordInput;
-
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private ActivityLoginBinding binding;
+    private UserViewModel userViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Check if user is already logged in
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         if (prefs.getBoolean(KEY_IS_LOGGED_IN, false)) {
             startActivity(new Intent(LoginActivity.this, MainActivity.class));
@@ -36,87 +31,58 @@ public class LoginActivity extends BaseActivity {
             return;
         }
 
-        setContentView(R.layout.activity_login);
+        binding = ActivityLoginBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
-        matriculeInput = findViewById(R.id.loginMatriculeInput);
-        passwordInput = findViewById(R.id.loginPasswordInput);
+        userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
 
-        findViewById(R.id.loginButton).setOnClickListener(v -> performLogin());
+        userViewModel.getLoggedInUserLiveData().observe(this, user -> {
+            if (user != null) {
+                SharedPreferences p = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                p.edit()
+                        .putBoolean(KEY_IS_LOGGED_IN, true)
+                        .putString(KEY_CURRENT_MATRICULE, user.getMatricule())
+                        .putString(KEY_CURRENT_NAME, user.getFullName())
+                        .apply();
 
-        findViewById(R.id.openSignUpButton).setOnClickListener(v -> {
+                Toast.makeText(
+                        this,
+                        "Login successful. Welcome, Agent " + user.getMatricule() + "!",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                startActivity(new Intent(LoginActivity.this, MainActivity.class));
+                finish();
+            } else {
+                Toast.makeText(this, "Invalid badge ID or password.", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        binding.loginButton.setOnClickListener(v -> performLogin());
+
+        binding.openSignUpButton.setOnClickListener(v -> {
             startActivity(new Intent(LoginActivity.this, SignUpActivity.class));
         });
 
-        // Seed default admin agent if users table is empty
-        seedDefaultAgentIfEmpty();
-    }
-
-    private void seedDefaultAgentIfEmpty() {
-        executor.execute(() -> {
-            UserDao userDao = CaseDatabase.getDatabase(getApplicationContext()).userDao();
-            if (userDao.getUserCount() == 0) {
-                User defaultUser = new User(
-                        "Agent Principal",
-                        "ADMIN",
-                        "123456",
-                        System.currentTimeMillis()
-                );
-                userDao.insert(defaultUser);
-            }
-        });
+        userViewModel.seedDefaultAgentIfEmpty();
     }
 
     private void performLogin() {
-        String matricule = matriculeInput.getText().toString().trim();
-        String password = passwordInput.getText().toString().trim();
+        String matricule = binding.loginMatriculeInput.getText().toString().trim();
+        String password = binding.loginPasswordInput.getText().toString().trim();
 
         if (matricule.isEmpty()) {
-            matriculeInput.setError("Please enter your agent badge ID");
-            matriculeInput.requestFocus();
+            binding.loginMatriculeInput.setError("Please enter your agent badge ID");
+            binding.loginMatriculeInput.requestFocus();
             return;
         }
 
         if (password.isEmpty()) {
-            passwordInput.setError("Please enter your password");
-            passwordInput.requestFocus();
+            binding.loginPasswordInput.setError("Please enter your password");
+            binding.loginPasswordInput.requestFocus();
             return;
         }
 
-        executor.execute(() -> {
-            UserDao userDao = CaseDatabase.getDatabase(getApplicationContext()).userDao();
-            User user = userDao.login(matricule, password);
-
-            runOnUiThread(() -> {
-                if (user != null) {
-                    SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-                    prefs.edit()
-                            .putBoolean(KEY_IS_LOGGED_IN, true)
-                            .putString(KEY_CURRENT_MATRICULE, user.getMatricule())
-                            .putString(KEY_CURRENT_NAME, user.getFullName())
-                            .apply();
-
-                    Toast.makeText(
-                            this,
-                            "Login successful. Welcome, Agent " + user.getMatricule() + "!",
-                            Toast.LENGTH_SHORT
-                    ).show();
-
-                    startActivity(new Intent(LoginActivity.this, MainActivity.class));
-                    finish();
-                } else {
-                    Toast.makeText(
-                            this,
-                            "Invalid badge ID or password.",
-                            Toast.LENGTH_SHORT
-                    ).show();
-                }
-            });
-        });
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
+        userViewModel.login(matricule, password);
     }
 }

@@ -4,68 +4,81 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
-import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.Spinner;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.coldcase.app.databinding.ActivityAddEvidenceBinding;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class AddEvidenceActivity extends AppCompatActivity {
+public class AddEvidenceActivity extends BaseActivity {
 
-    private EditText titleInput;
-    private EditText descriptionInput;
-    private EditText locationInput;
-    private Spinner categorySpinner;
-    private ImageView imagePreview;
-    private TextView imageButton;
+    private ActivityAddEvidenceBinding binding;
 
     private int caseId;
     private int evidenceId = -1;
     private String selectedImageUri = null;
 
     private Evidence existingEvidence;
+    private EvidenceViewModel evidenceViewModel;
 
-    private final ExecutorService executor =
-            Executors.newSingleThreadExecutor();
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private final ActivityResultLauncher<Intent> imagePicker =
             registerForActivityResult(
                     new ActivityResultContracts.StartActivityForResult(),
                     result -> {
-                        if (result.getResultCode() == RESULT_OK
-                                && result.getData() != null) {
-
+                        if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                             Uri uri = result.getData().getData();
-
                             if (uri != null) {
-                                selectedImageUri = uri.toString();
-
-                                try {
-                                    getContentResolver().takePersistableUriPermission(
-                                            uri,
-                                            Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                    );
-                                } catch (Exception ignored) {
-                                }
-
-                                imagePreview.setImageURI(uri);
-                                imagePreview.setVisibility(ImageView.VISIBLE);
+                                executor.execute(() -> {
+                                    String savedPath = saveImageToInternalStorage(uri);
+                                    runOnUiThread(() -> {
+                                        if (savedPath != null) {
+                                            selectedImageUri = savedPath;
+                                            binding.evidenceImagePreview.setImageURI(Uri.fromFile(new java.io.File(savedPath)));
+                                            binding.evidenceImagePreview.setVisibility(ImageView.VISIBLE);
+                                        }
+                                    });
+                                });
                             }
                         }
                     }
             );
 
+    private String saveImageToInternalStorage(Uri imageUri) {
+        try {
+            java.io.File directory = new java.io.File(getFilesDir(), "evidence_images");
+            if (!directory.exists() && !directory.mkdirs()) {
+                return null;
+            }
+
+            java.io.File destination = new java.io.File(directory, "evidence_" + System.currentTimeMillis() + ".jpg");
+            try (java.io.InputStream input = getContentResolver().openInputStream(imageUri);
+                 java.io.OutputStream output = new java.io.FileOutputStream(destination)) {
+                if (input == null) return null;
+                byte[] buffer = new byte[8192];
+                int length;
+                while ((length = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, length);
+                }
+            }
+            return destination.getAbsolutePath();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_add_evidence);
+        binding = ActivityAddEvidenceBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
         caseId = getIntent().getIntExtra("CASE_ID", -1);
         evidenceId = getIntent().getIntExtra("EVIDENCE_ID", -1);
@@ -76,12 +89,7 @@ public class AddEvidenceActivity extends AppCompatActivity {
             return;
         }
 
-        titleInput = findViewById(R.id .evidenceTitleInput);
-        descriptionInput = findViewById(R.id.evidenceDescriptionInput);
-        locationInput = findViewById(R.id.evidenceLocationInput);
-        categorySpinner = findViewById(R.id.evidenceCategorySpinner);
-        imagePreview = findViewById(R.id.evidenceImagePreview);
-        imageButton = findViewById(R.id.chooseEvidenceImageButton);
+        evidenceViewModel = new ViewModelProvider(this).get(EvidenceViewModel.class);
 
         String[] categories = {
                 "Document",
@@ -96,20 +104,12 @@ public class AddEvidenceActivity extends AppCompatActivity {
                 android.R.layout.simple_spinner_item,
                 categories
         );
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        binding.evidenceCategorySpinner.setAdapter(spinnerAdapter);
 
-        spinnerAdapter.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
-        );
-
-        categorySpinner.setAdapter(spinnerAdapter);
-
-        findViewById(R.id.addEvidenceBackButton)
-                .setOnClickListener(v -> finish());
-
-        imageButton.setOnClickListener(v -> chooseImage());
-
-        findViewById(R.id.saveEvidenceButton)
-                .setOnClickListener(v -> saveEvidence());
+        binding.addEvidenceBackButton.setOnClickListener(v -> finish());
+        binding.chooseEvidenceImageButton.setOnClickListener(v -> chooseImage());
+        binding.saveEvidenceButton.setOnClickListener(v -> saveEvidence());
 
         if (evidenceId != -1) {
             loadEvidenceForEditing();
@@ -127,28 +127,21 @@ public class AddEvidenceActivity extends AppCompatActivity {
     }
 
     private void loadEvidenceForEditing() {
-
         executor.execute(() -> {
-            existingEvidence = CaseDatabase
-                    .getDatabase(getApplicationContext())
+            existingEvidence = CaseDatabase.getDatabase(getApplicationContext())
                     .evidenceDao()
                     .getEvidenceById(evidenceId);
 
             runOnUiThread(() -> {
-
                 if (existingEvidence == null) {
-                    Toast.makeText(
-                            this,
-                            "Evidence not found.",
-                            Toast.LENGTH_SHORT
-                    ).show();
+                    Toast.makeText(this, "Evidence not found.", Toast.LENGTH_SHORT).show();
                     finish();
                     return;
                 }
 
-                titleInput.setText(existingEvidence.getTitle());
-                descriptionInput.setText(existingEvidence.getDescription());
-                locationInput.setText(existingEvidence.getLocationFound());
+                binding.evidenceTitleInput.setText(existingEvidence.getTitle());
+                binding.evidenceDescriptionInput.setText(existingEvidence.getDescription());
+                binding.evidenceLocationInput.setText(existingEvidence.getLocationFound());
 
                 String[] categories = {
                         "Document",
@@ -160,84 +153,59 @@ public class AddEvidenceActivity extends AppCompatActivity {
 
                 for (int i = 0; i < categories.length; i++) {
                     if (categories[i].equals(existingEvidence.getCategory())) {
-                        categorySpinner.setSelection(i);
+                        binding.evidenceCategorySpinner.setSelection(i);
                         break;
                     }
                 }
 
                 selectedImageUri = existingEvidence.getImageUri();
 
-                if (selectedImageUri != null
-                        && !selectedImageUri.trim().isEmpty()) {
+                if (selectedImageUri != null && !selectedImageUri.trim().isEmpty()) {
                     try {
-                        imagePreview.setImageURI(Uri.parse(selectedImageUri));
-                        imagePreview.setVisibility(ImageView.VISIBLE);
+                        binding.evidenceImagePreview.setImageURI(Uri.parse(selectedImageUri));
+                        binding.evidenceImagePreview.setVisibility(ImageView.VISIBLE);
                     } catch (Exception ignored) {
                     }
                 }
 
-                TextView heading = findViewById(R.id.addEvidenceHeading);
-                heading.setText("EDIT EVIDENCE");
+                binding.addEvidenceHeading.setText("EDIT EVIDENCE");
             });
         });
     }
 
     private void saveEvidence() {
-
-        String title = titleInput.getText().toString().trim();
-        String description = descriptionInput.getText().toString().trim();
-        String location = locationInput.getText().toString().trim();
-        String category = categorySpinner.getSelectedItem().toString();
+        String title = binding.evidenceTitleInput.getText().toString().trim();
+        String description = binding.evidenceDescriptionInput.getText().toString().trim();
+        String location = binding.evidenceLocationInput.getText().toString().trim();
+        String category = binding.evidenceCategorySpinner.getSelectedItem().toString();
 
         if (title.isEmpty()) {
-            titleInput.setError("Enter an evidence title.");
-            titleInput.requestFocus();
+            binding.evidenceTitleInput.setError("Enter an evidence title.");
+            binding.evidenceTitleInput.requestFocus();
             return;
         }
 
-        executor.execute(() -> {
+        if (evidenceId == -1) {
+            Evidence evidence = new Evidence(
+                    caseId, title, category, description, location, selectedImageUri, System.currentTimeMillis()
+            );
 
-            EvidenceDao dao = CaseDatabase
-                    .getDatabase(getApplicationContext())
-                    .evidenceDao();
-
-            if (evidenceId == -1) {
-
-                Evidence evidence = new Evidence(
-                        caseId,
-                        title,
-                        category,
-                        description,
-                        location,
-                        selectedImageUri,
-                        System.currentTimeMillis()
-                );
-
-                dao.insert(evidence);
-
-            } else {
-
-                existingEvidence.setTitle(title);
-                existingEvidence.setCategory(category);
-                existingEvidence.setDescription(description);
-                existingEvidence.setLocationFound(location);
-                existingEvidence.setImageUri(selectedImageUri);
-
-                dao.update(existingEvidence);
-            }
-
-            runOnUiThread(() -> {
-                Toast.makeText(
-                        this,
-                        evidenceId == -1
-                                ? "Evidence added successfully."
-                                : "Evidence updated successfully.",
-                        Toast.LENGTH_SHORT
-                ).show();
-
+            evidenceViewModel.insert(evidence, () -> {
+                Toast.makeText(this, "Evidence added successfully.", Toast.LENGTH_SHORT).show();
                 finish();
             });
-        });
+        } else {
+            existingEvidence.setTitle(title);
+            existingEvidence.setCategory(category);
+            existingEvidence.setDescription(description);
+            existingEvidence.setLocationFound(location);
+            existingEvidence.setImageUri(selectedImageUri);
+
+            evidenceViewModel.update(existingEvidence, () -> {
+                Toast.makeText(this, "Evidence updated successfully.", Toast.LENGTH_SHORT).show();
+                finish();
+            });
+        }
     }
 
     @Override

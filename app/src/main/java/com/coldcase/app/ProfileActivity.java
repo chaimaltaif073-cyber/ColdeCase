@@ -3,69 +3,59 @@ package com.coldcase.app;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import com.coldcase.app.databinding.ActivityProfileBinding;
 
 public class ProfileActivity extends BaseActivity {
 
-    private EditText fullNameInput;
-    private EditText matriculeInput;
-    private EditText currentPasswordInput;
-    private EditText newPasswordInput;
+    private ActivityProfileBinding binding;
+    private UserViewModel userViewModel;
 
     private String currentMatricule;
     private User currentUser;
 
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_profile);
-
-        fullNameInput = findViewById(R.id.profileFullNameInput);
-        matriculeInput = findViewById(R.id.profileMatriculeInput);
-        currentPasswordInput = findViewById(R.id.profileCurrentPasswordInput);
-        newPasswordInput = findViewById(R.id.profileNewPasswordInput);
+        binding = ActivityProfileBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
         SharedPreferences prefs = getSharedPreferences(LoginActivity.PREFS_NAME, Context.MODE_PRIVATE);
         currentMatricule = prefs.getString(LoginActivity.KEY_CURRENT_MATRICULE, "AGENT");
 
-        matriculeInput.setText(currentMatricule);
+        binding.profileMatriculeInput.setText(currentMatricule);
 
-        findViewById(R.id.profileBackButton).setOnClickListener(v -> finish());
-        findViewById(R.id.saveProfileButton).setOnClickListener(v -> saveProfile());
+        userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
+
+        userViewModel.getCurrentUserLiveData().observe(this, user -> {
+            if (user != null) {
+                currentUser = user;
+                binding.profileFullNameInput.setText(user.getFullName());
+                binding.profileMatriculeInput.setText(user.getMatricule());
+            }
+        });
+
+        binding.profileBackButton.setOnClickListener(v -> finish());
+        binding.saveProfileButton.setOnClickListener(v -> saveProfile());
 
         loadUserProfile();
     }
 
     private void loadUserProfile() {
-        executor.execute(() -> {
-            UserDao userDao = CaseDatabase.getDatabase(getApplicationContext()).userDao();
-            currentUser = userDao.getUserByMatricule(currentMatricule);
-
-            runOnUiThread(() -> {
-                if (currentUser != null) {
-                    fullNameInput.setText(currentUser.getFullName());
-                    matriculeInput.setText(currentUser.getMatricule());
-                }
-            });
-        });
+        userViewModel.loadUserByMatricule(currentMatricule);
     }
 
     private void saveProfile() {
-        String newFullName = fullNameInput.getText().toString().trim();
-        String currentPass = currentPasswordInput.getText().toString().trim();
-        String newPass = newPasswordInput.getText().toString().trim();
+        String newFullName = binding.profileFullNameInput.getText().toString().trim();
+        String currentPass = binding.profileCurrentPasswordInput.getText().toString().trim();
+        String newPass = binding.profileNewPasswordInput.getText().toString().trim();
 
         if (newFullName.isEmpty()) {
-            fullNameInput.setError("Please enter your full name");
-            fullNameInput.requestFocus();
+            binding.profileFullNameInput.setError("Please enter your full name");
+            binding.profileFullNameInput.requestFocus();
             return;
         }
 
@@ -73,42 +63,31 @@ public class ProfileActivity extends BaseActivity {
 
         if (changingPassword) {
             if (currentUser != null && !currentUser.getPassword().equals(currentPass)) {
-                currentPasswordInput.setError("Incorrect current password");
-                currentPasswordInput.requestFocus();
+                binding.profileCurrentPasswordInput.setError("Incorrect current password");
+                binding.profileCurrentPasswordInput.requestFocus();
                 return;
             }
 
             if (newPass.length() < 4) {
-                newPasswordInput.setError("New password must be at least 4 characters");
-                newPasswordInput.requestFocus();
+                binding.profileNewPasswordInput.setError("New password must be at least 4 characters");
+                binding.profileNewPasswordInput.requestFocus();
                 return;
             }
         }
 
-        executor.execute(() -> {
-            UserDao userDao = CaseDatabase.getDatabase(getApplicationContext()).userDao();
-
-            if (currentUser != null) {
-                currentUser.setFullName(newFullName);
-                if (changingPassword) {
-                    currentUser.setPassword(newPass);
-                }
-                userDao.update(currentUser);
+        if (currentUser != null) {
+            currentUser.setFullName(newFullName);
+            if (changingPassword) {
+                currentUser.setPassword(newPass);
             }
 
-            runOnUiThread(() -> {
+            userViewModel.updateUser(currentUser, () -> {
                 SharedPreferences prefs = getSharedPreferences(LoginActivity.PREFS_NAME, Context.MODE_PRIVATE);
                 prefs.edit().putString(LoginActivity.KEY_CURRENT_NAME, newFullName).apply();
 
                 Toast.makeText(this, "Profile updated successfully.", Toast.LENGTH_SHORT).show();
                 finish();
             });
-        });
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
+        }
     }
 }

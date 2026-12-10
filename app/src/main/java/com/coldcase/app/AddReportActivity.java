@@ -3,12 +3,11 @@ package com.coldcase.app;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
-import android.widget.EditText;
-import android.widget.Spinner;
-import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.coldcase.app.databinding.ActivityAddReportBinding;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -16,26 +15,23 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class AddReportActivity extends AppCompatActivity {
+public class AddReportActivity extends BaseActivity {
 
-    private EditText titleInput;
-    private EditText investigatorInput;
-    private Spinner reportTypeSpinner;
-    private Spinner reportStatusSpinner;
-    private EditText dateInput;
-    private EditText contentInput;
+    private ActivityAddReportBinding binding;
 
     private int caseId;
     private int reportId = -1;
 
     private Report existingReport;
+    private ReportViewModel reportViewModel;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_add_report);
+        binding = ActivityAddReportBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
         caseId = getIntent().getIntExtra("CASE_ID", -1);
         reportId = getIntent().getIntExtra("REPORT_ID", -1);
@@ -46,12 +42,7 @@ public class AddReportActivity extends AppCompatActivity {
             return;
         }
 
-        titleInput = findViewById(R.id.reportTitleInput);
-        investigatorInput = findViewById(R.id.reportInvestigatorInput);
-        reportTypeSpinner = findViewById(R.id.reportTypeSpinner);
-        reportStatusSpinner = findViewById(R.id.reportStatusSpinner);
-        dateInput = findViewById(R.id.reportDateInput);
-        contentInput = findViewById(R.id.reportContentInput);
+        reportViewModel = new ViewModelProvider(this).get(ReportViewModel.class);
 
         String[] types = {
                 "Progress Report",
@@ -59,41 +50,30 @@ public class AddReportActivity extends AppCompatActivity {
                 "Final Summary",
                 "Forensic Analysis"
         };
-
         ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_item,
-                types
+                this, android.R.layout.simple_spinner_item, types
         );
         typeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        reportTypeSpinner.setAdapter(typeAdapter);
+        binding.reportTypeSpinner.setAdapter(typeAdapter);
 
-        String[] statuses = {
-                "Draft",
-                "Submitted",
-                "Reviewed"
-        };
-
+        String[] statuses = {"Draft", "Submitted", "Reviewed"};
         ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_item,
-                statuses
+                this, android.R.layout.simple_spinner_item, statuses
         );
         statusAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        reportStatusSpinner.setAdapter(statusAdapter);
+        binding.reportStatusSpinner.setAdapter(statusAdapter);
 
-        // Autofill default investigator name/matricule and date for new reports
         if (reportId == -1) {
             SharedPreferences prefs = getSharedPreferences(LoginActivity.PREFS_NAME, MODE_PRIVATE);
             String agentMatricule = prefs.getString(LoginActivity.KEY_CURRENT_MATRICULE, "AGENT");
-            investigatorInput.setText("Detective " + agentMatricule);
+            binding.reportInvestigatorInput.setText("Detective " + agentMatricule);
 
             String todayDate = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
-            dateInput.setText(todayDate);
+            binding.reportDateInput.setText(todayDate);
         }
 
-        findViewById(R.id.addReportBackButton).setOnClickListener(v -> finish());
-        findViewById(R.id.saveReportButton).setOnClickListener(v -> saveReport());
+        binding.addReportBackButton.setOnClickListener(v -> finish());
+        binding.saveReportButton.setOnClickListener(v -> saveReport());
 
         if (reportId != -1) {
             loadReportForEditing();
@@ -113,10 +93,10 @@ public class AddReportActivity extends AppCompatActivity {
                     return;
                 }
 
-                titleInput.setText(existingReport.getTitle());
-                investigatorInput.setText(existingReport.getInvestigator());
-                dateInput.setText(existingReport.getDate());
-                contentInput.setText(existingReport.getContent());
+                binding.reportTitleInput.setText(existingReport.getTitle());
+                binding.reportInvestigatorInput.setText(existingReport.getInvestigator());
+                binding.reportDateInput.setText(existingReport.getDate());
+                binding.reportContentInput.setText(existingReport.getContent());
 
                 String[] types = {
                         "Progress Report",
@@ -126,7 +106,7 @@ public class AddReportActivity extends AppCompatActivity {
                 };
                 for (int i = 0; i < types.length; i++) {
                     if (types[i].equalsIgnoreCase(existingReport.getReportType())) {
-                        reportTypeSpinner.setSelection(i);
+                        binding.reportTypeSpinner.setSelection(i);
                         break;
                     }
                 }
@@ -134,78 +114,64 @@ public class AddReportActivity extends AppCompatActivity {
                 String[] statuses = {"Draft", "Submitted", "Reviewed"};
                 for (int i = 0; i < statuses.length; i++) {
                     if (statuses[i].equalsIgnoreCase(existingReport.getStatus())) {
-                        reportStatusSpinner.setSelection(i);
+                        binding.reportStatusSpinner.setSelection(i);
                         break;
                     }
                 }
 
-                TextView heading = findViewById(R.id.addReportHeading);
-                heading.setText("EDIT REPORT");
+                binding.addReportHeading.setText("EDIT REPORT");
             });
         });
     }
 
     private void saveReport() {
-        String title = titleInput.getText().toString().trim();
-        String investigator = investigatorInput.getText().toString().trim();
-        String type = reportTypeSpinner.getSelectedItem().toString();
-        String status = reportStatusSpinner.getSelectedItem().toString();
-        String date = dateInput.getText().toString().trim();
-        String content = contentInput.getText().toString().trim();
+        String title = binding.reportTitleInput.getText().toString().trim();
+        String investigator = binding.reportInvestigatorInput.getText().toString().trim();
+        String type = binding.reportTypeSpinner.getSelectedItem().toString();
+        String status = binding.reportStatusSpinner.getSelectedItem().toString();
+        String date = binding.reportDateInput.getText().toString().trim();
+        String content = binding.reportContentInput.getText().toString().trim();
 
         if (title.isEmpty()) {
-            titleInput.setError("Enter report title.");
-            titleInput.requestFocus();
+            binding.reportTitleInput.setError("Enter report title.");
+            binding.reportTitleInput.requestFocus();
             return;
         }
 
         if (investigator.isEmpty()) {
-            investigatorInput.setError("Enter investigator name.");
-            investigatorInput.requestFocus();
+            binding.reportInvestigatorInput.setError("Enter investigator name.");
+            binding.reportInvestigatorInput.requestFocus();
             return;
         }
 
         if (content.isEmpty()) {
-            contentInput.setError("Enter report content.");
-            contentInput.requestFocus();
+            binding.reportContentInput.setError("Enter report content.");
+            binding.reportContentInput.requestFocus();
             return;
         }
 
-        executor.execute(() -> {
-            ReportDao dao = CaseDatabase.getDatabase(getApplicationContext()).reportDao();
+        if (reportId == -1) {
+            Report report = new Report(
+                    caseId, title, investigator, type, date, content, status, System.currentTimeMillis()
+            );
 
-            if (reportId == -1) {
-                Report report = new Report(
-                        caseId,
-                        title,
-                        investigator,
-                        type,
-                        date,
-                        content,
-                        status,
-                        System.currentTimeMillis()
-                );
-                dao.insert(report);
-            } else {
-                existingReport.setTitle(title);
-                existingReport.setInvestigator(investigator);
-                existingReport.setReportType(type);
-                existingReport.setStatus(status);
-                existingReport.setDate(date);
-                existingReport.setContent(content);
-
-                dao.update(existingReport);
-            }
-
-            runOnUiThread(() -> {
-                Toast.makeText(
-                        this,
-                        reportId == -1 ? "Report created successfully." : "Report updated successfully.",
-                        Toast.LENGTH_SHORT
-                ).show();
+            reportViewModel.insert(report, () -> {
+                Toast.makeText(this, "Report created successfully.", Toast.LENGTH_SHORT).show();
                 finish();
             });
-        });
+        } else {
+            existingReport.setTitle(title);
+            existingReport.setInvestigator(investigator);
+            existingReport.setReportType(type);
+            existingReport.setStatus(status);
+            existingReport.setDate(date);
+            existingReport.setContent(content);
+
+            reportViewModel.update(existingReport, () -> {
+                Toast.makeText(this, "Report updated successfully.", Toast.LENGTH_SHORT).show();
+                finish();
+            });
+        }
     }
 
     @Override

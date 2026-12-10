@@ -6,51 +6,61 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
-public class WitnessAdapter
-        extends RecyclerView.Adapter<WitnessAdapter.WitnessViewHolder> {
+public class WitnessAdapter extends ListAdapter<Witness, WitnessAdapter.WitnessViewHolder> {
 
     public interface OnWitnessClickListener {
         void onWitnessClick(Witness witness);
     }
 
-    private List<Witness> witnessList;
     private final OnWitnessClickListener listener;
 
-    public WitnessAdapter(
-            List<Witness> witnessList,
-            OnWitnessClickListener listener
-    ) {
-        this.witnessList = witnessList;
+    public static final DiffUtil.ItemCallback<Witness> DIFF_CALLBACK = new DiffUtil.ItemCallback<Witness>() {
+        @Override
+        public boolean areItemsTheSame(@NonNull Witness oldItem, @NonNull Witness newItem) {
+            return oldItem.getId() == newItem.getId();
+        }
+
+        @Override
+        public boolean areContentsTheSame(@NonNull Witness oldItem, @NonNull Witness newItem) {
+            return oldItem.getName().equals(newItem.getName())
+                    && oldItem.getReliability().equals(newItem.getReliability());
+        }
+    };
+
+    public WitnessAdapter(OnWitnessClickListener listener) {
+        super(DIFF_CALLBACK);
         this.listener = listener;
     }
 
+    public WitnessAdapter(List<Witness> witnessList, OnWitnessClickListener listener) {
+        super(DIFF_CALLBACK);
+        this.listener = listener;
+        if (witnessList != null) {
+            submitList(witnessList);
+        }
+    }
+
     public void setWitnessList(List<Witness> witnessList) {
-        this.witnessList = witnessList;
-        notifyDataSetChanged();
+        submitList(witnessList);
     }
 
     @NonNull
     @Override
-    public WitnessViewHolder onCreateViewHolder(
-            @NonNull ViewGroup parent,
-            int viewType
-    ) {
+    public WitnessViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_witness, parent, false);
-
         return new WitnessViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(
-            @NonNull WitnessViewHolder holder,
-            int position
-    ) {
-        Witness item = witnessList.get(position);
+    public void onBindViewHolder(@NonNull WitnessViewHolder holder, int position) {
+        Witness item = getItem(position);
 
         holder.name.setText(item.getName());
 
@@ -90,11 +100,6 @@ public class WitnessAdapter
         });
     }
 
-    @Override
-    public int getItemCount() {
-        return witnessList == null ? 0 : witnessList.size();
-    }
-
     static class WitnessViewHolder extends RecyclerView.ViewHolder {
 
         TextView name;
@@ -105,7 +110,6 @@ public class WitnessAdapter
 
         public WitnessViewHolder(@NonNull View itemView) {
             super(itemView);
-
             name = itemView.findViewById(R.id.witnessName);
             reliability = itemView.findViewById(R.id.witnessReliability);
             contact = itemView.findViewById(R.id.witnessContact);

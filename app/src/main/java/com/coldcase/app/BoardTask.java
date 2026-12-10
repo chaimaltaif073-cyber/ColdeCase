@@ -2,10 +2,21 @@
 package com.coldcase.app;
 
 import androidx.room.Entity;
+import androidx.room.ForeignKey;
 import androidx.room.Ignore;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "board_tasks")
+@Entity(
+        tableName = "board_tasks",
+        foreignKeys = @ForeignKey(
+                entity = Case.class,
+                parentColumns = "id",
+                childColumns = "caseId",
+                onDelete = ForeignKey.CASCADE
+        ),
+        indices = {@Index("caseId")}
+)
 public class BoardTask {
 
     @PrimaryKey(autoGenerate = true)

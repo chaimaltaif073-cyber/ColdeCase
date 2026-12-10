@@ -2,37 +2,33 @@ package com.coldcase.app;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.TextView;
+import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
+import com.coldcase.app.databinding.ActivityWitnessesBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-public class WitnessesActivity extends AppCompatActivity {
+public class WitnessesActivity extends BaseActivity {
+
+    private ActivityWitnessesBinding binding;
 
     private int caseId;
-
-    private TextView caseTitle;
-    private TextView emptyState;
-    private RecyclerView recyclerView;
-
     private WitnessAdapter adapter;
 
-    private final ExecutorService executor =
-            Executors.newSingleThreadExecutor();
+    private WitnessViewModel witnessViewModel;
+    private CaseViewModel caseViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_witnesses);
+
+        binding = ActivityWitnessesBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
         caseId = getIntent().getIntExtra("CASE_ID", -1);
 
@@ -42,65 +38,47 @@ public class WitnessesActivity extends AppCompatActivity {
             return;
         }
 
-        caseTitle = findViewById(R.id.witnessesCaseTitle);
-        emptyState = findViewById(R.id.witnessesEmptyState);
-        recyclerView = findViewById(R.id.witnessesRecyclerView);
+        // ViewModels
+        witnessViewModel = new ViewModelProvider(this).get(WitnessViewModel.class);
+        caseViewModel = new ViewModelProvider(this).get(CaseViewModel.class);
 
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        // RecyclerView
+        binding.witnessesRecyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        adapter = new WitnessAdapter(
-                new ArrayList<>(),
-                this::showWitnessOptions
-        );
+        adapter = new WitnessAdapter(this::showWitnessOptions);
+        binding.witnessesRecyclerView.setAdapter(adapter);
 
-        recyclerView.setAdapter(adapter);
+        // Observe witnesses list
+        witnessViewModel.getWitnessesListLiveData().observe(this, list -> {
+            if (list == null) {
+                list = new ArrayList<>();
+            }
 
-        findViewById(R.id.witnessesBackButton)
-                .setOnClickListener(v -> finish());
+            adapter.submitList(new ArrayList<>(list));
 
-        findViewById(R.id.addWitnessButton)
-                .setOnClickListener(v -> openAddWitness());
+            boolean isEmpty = list.isEmpty();
 
-        loadCaseTitle();
-        loadWitnesses();
+            binding.witnessesEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+            binding.witnessesRecyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        });
+
+        // Observe case information
+        caseViewModel.getSingleCaseLiveData().observe(this, item -> {
+            if (item != null) {
+                binding.witnessesCaseTitle.setText(item.getTitle());
+            }
+        });
+
+        // Buttons
+        binding.witnessesBackButton.setOnClickListener(v -> finish());
+        binding.addWitnessButton.setOnClickListener(v -> openAddWitness());
+
+        loadData();
     }
 
-    private void loadCaseTitle() {
-        executor.execute(() -> {
-            Case item = CaseDatabase
-                    .getDatabase(getApplicationContext())
-                    .caseDao()
-                    .getCaseById(caseId);
-
-            runOnUiThread(() -> {
-                if (item != null) {
-                    caseTitle.setText(item.getTitle());
-                }
-            });
-        });
-    }
-
-    private void loadWitnesses() {
-        executor.execute(() -> {
-            List<Witness> list = CaseDatabase
-                    .getDatabase(getApplicationContext())
-                    .witnessDao()
-                    .getWitnessesForCase(caseId);
-
-            runOnUiThread(() -> {
-                adapter.setWitnessList(list);
-
-                boolean isEmpty = list == null || list.isEmpty();
-
-                emptyState.setVisibility(
-                        isEmpty ? TextView.VISIBLE : TextView.GONE
-                );
-
-                recyclerView.setVisibility(
-                        isEmpty ? RecyclerView.GONE : RecyclerView.VISIBLE
-                );
-            });
-        });
+    private void loadData() {
+        caseViewModel.loadCaseById(caseId);
+        witnessViewModel.loadWitnessesByCase(caseId);
     }
 
     private void openAddWitness() {
@@ -110,7 +88,6 @@ public class WitnessesActivity extends AppCompatActivity {
     }
 
     private void showWitnessOptions(Witness witness) {
-
         String[] options = {
                 "View Details & Statement",
                 "Edit Witness",
@@ -120,21 +97,13 @@ public class WitnessesActivity extends AppCompatActivity {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(witness.getName())
                 .setItems(options, (dialog, which) -> {
-
                     if (which == 0) {
                         showWitnessDetailsDialog(witness);
-
                     } else if (which == 1) {
-                        Intent intent = new Intent(
-                                this,
-                                AddWitnessActivity.class
-                        );
-
+                        Intent intent = new Intent(this, AddWitnessActivity.class);
                         intent.putExtra("CASE_ID", caseId);
                         intent.putExtra("WITNESS_ID", witness.getId());
-
                         startActivity(intent);
-
                     } else if (which == 2) {
                         confirmDelete(witness);
                     }
@@ -144,7 +113,6 @@ public class WitnessesActivity extends AppCompatActivity {
     }
 
     private void showWitnessDetailsDialog(Witness witness) {
-
         StringBuilder message = new StringBuilder();
 
         message.append("Full Name: ").append(witness.getName()).append("\n");
@@ -187,27 +155,18 @@ public class WitnessesActivity extends AppCompatActivity {
     }
 
     private void confirmDelete(Witness witness) {
-
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Delete witness")
                 .setMessage("Do you really want to delete this witness record?")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (dialog, which) -> {
+                    witnessViewModel.delete(witness, () -> {
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
 
-                    executor.execute(() -> {
-                        CaseDatabase.getDatabase(getApplicationContext())
-                                .witnessDao()
-                                .delete(witness);
-
-                        runOnUiThread(() -> {
-                            Toast.makeText(
-                                    this,
-                                    "Witness record deleted.",
-                                    Toast.LENGTH_SHORT
-                            ).show();
-
-                            loadWitnesses();
-                        });
+                        Toast.makeText(this, "Witness record deleted.", Toast.LENGTH_SHORT).show();
+                        loadData();
                     });
                 })
                 .show();
@@ -217,14 +176,8 @@ public class WitnessesActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
 
-        if (caseId != -1) {
-            loadWitnesses();
+        if (caseId != -1 && witnessViewModel != null) {
+            loadData();
         }
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
     }
 }

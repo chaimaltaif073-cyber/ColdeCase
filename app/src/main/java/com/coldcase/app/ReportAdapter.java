@@ -7,51 +7,61 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
-public class ReportAdapter
-        extends RecyclerView.Adapter<ReportAdapter.ReportViewHolder> {
+public class ReportAdapter extends ListAdapter<Report, ReportAdapter.ReportViewHolder> {
 
     public interface OnReportClickListener {
         void onReportClick(Report report);
     }
 
-    private List<Report> reportList;
     private final OnReportClickListener listener;
 
-    public ReportAdapter(
-            List<Report> reportList,
-            OnReportClickListener listener
-    ) {
-        this.reportList = reportList;
+    public static final DiffUtil.ItemCallback<Report> DIFF_CALLBACK = new DiffUtil.ItemCallback<Report>() {
+        @Override
+        public boolean areItemsTheSame(@NonNull Report oldItem, @NonNull Report newItem) {
+            return oldItem.getId() == newItem.getId();
+        }
+
+        @Override
+        public boolean areContentsTheSame(@NonNull Report oldItem, @NonNull Report newItem) {
+            return oldItem.getTitle().equals(newItem.getTitle())
+                    && oldItem.getStatus().equals(newItem.getStatus());
+        }
+    };
+
+    public ReportAdapter(OnReportClickListener listener) {
+        super(DIFF_CALLBACK);
         this.listener = listener;
     }
 
+    public ReportAdapter(List<Report> reportList, OnReportClickListener listener) {
+        super(DIFF_CALLBACK);
+        this.listener = listener;
+        if (reportList != null) {
+            submitList(reportList);
+        }
+    }
+
     public void setReportList(List<Report> reportList) {
-        this.reportList = reportList;
-        notifyDataSetChanged();
+        submitList(reportList);
     }
 
     @NonNull
     @Override
-    public ReportViewHolder onCreateViewHolder(
-            @NonNull ViewGroup parent,
-            int viewType
-    ) {
+    public ReportViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_report, parent, false);
-
         return new ReportViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(
-            @NonNull ReportViewHolder holder,
-            int position
-    ) {
-        Report item = reportList.get(position);
+    public void onBindViewHolder(@NonNull ReportViewHolder holder, int position) {
+        Report item = getItem(position);
 
         holder.title.setText(item.getTitle());
 
@@ -101,11 +111,6 @@ public class ReportAdapter
         });
     }
 
-    @Override
-    public int getItemCount() {
-        return reportList == null ? 0 : reportList.size();
-    }
-
     static class ReportViewHolder extends RecyclerView.ViewHolder {
 
         TextView title;
@@ -116,7 +121,6 @@ public class ReportAdapter
 
         public ReportViewHolder(@NonNull View itemView) {
             super(itemView);
-
             title = itemView.findViewById(R.id.reportTitle);
             status = itemView.findViewById(R.id.reportStatus);
             meta = itemView.findViewById(R.id.reportMeta);

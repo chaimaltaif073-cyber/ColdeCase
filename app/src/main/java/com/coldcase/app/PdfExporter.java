@@ -288,9 +288,15 @@ public class PdfExporter {
             intent.setDataAndType(uri, "application/pdf");
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
-            context.startActivity(Intent.createChooser(intent, "Ouvrir le rapport PDF"));
+            context.startActivity(Intent.createChooser(intent, "Open PDF Report"));
+        } catch (android.content.ActivityNotFoundException e) {
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                    .setTitle("PDF Reader Required")
+                    .setMessage("No application available to view PDF files. The PDF file is saved at:\n\n" + pdfFile.getAbsolutePath())
+                    .setPositiveButton("OK", null)
+                    .show();
         } catch (Exception e) {
-            Toast.makeText(context, "PDF sauvegardé dans: " + pdfFile.getAbsolutePath(), Toast.LENGTH_LONG).show();
+            Toast.makeText(context, "PDF saved at: " + pdfFile.getAbsolutePath(), Toast.LENGTH_LONG).show();
         }
     }
 }

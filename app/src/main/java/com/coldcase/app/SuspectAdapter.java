@@ -8,52 +8,62 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.io.File;
 import java.util.List;
 
-public class SuspectAdapter
-        extends RecyclerView.Adapter<SuspectAdapter.SuspectViewHolder> {
+public class SuspectAdapter extends ListAdapter<Suspect, SuspectAdapter.SuspectViewHolder> {
 
     public interface OnSuspectClickListener {
         void onSuspectClick(Suspect suspect);
     }
 
-    private List<Suspect> suspectList;
     private final OnSuspectClickListener listener;
 
-    public SuspectAdapter(
-            List<Suspect> suspectList,
-            OnSuspectClickListener listener
-    ) {
-        this.suspectList = suspectList;
+    public static final DiffUtil.ItemCallback<Suspect> DIFF_CALLBACK = new DiffUtil.ItemCallback<Suspect>() {
+        @Override
+        public boolean areItemsTheSame(@NonNull Suspect oldItem, @NonNull Suspect newItem) {
+            return oldItem.getId() == newItem.getId();
+        }
+
+        @Override
+        public boolean areContentsTheSame(@NonNull Suspect oldItem, @NonNull Suspect newItem) {
+            return oldItem.getName().equals(newItem.getName())
+                    && oldItem.getStatus().equals(newItem.getStatus());
+        }
+    };
+
+    public SuspectAdapter(OnSuspectClickListener listener) {
+        super(DIFF_CALLBACK);
         this.listener = listener;
     }
 
+    public SuspectAdapter(List<Suspect> suspectList, OnSuspectClickListener listener) {
+        super(DIFF_CALLBACK);
+        this.listener = listener;
+        if (suspectList != null) {
+            submitList(suspectList);
+        }
+    }
+
     public void setSuspectList(List<Suspect> suspectList) {
-        this.suspectList = suspectList;
-        notifyDataSetChanged();
+        submitList(suspectList);
     }
 
     @NonNull
     @Override
-    public SuspectViewHolder onCreateViewHolder(
-            @NonNull ViewGroup parent,
-            int viewType
-    ) {
+    public SuspectViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_suspect, parent, false);
-
         return new SuspectViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(
-            @NonNull SuspectViewHolder holder,
-            int position
-    ) {
-        Suspect item = suspectList.get(position);
+    public void onBindViewHolder(@NonNull SuspectViewHolder holder, int position) {
+        Suspect item = getItem(position);
 
         holder.name.setText(item.getName());
 
@@ -103,11 +113,6 @@ public class SuspectAdapter
         });
     }
 
-    @Override
-    public int getItemCount() {
-        return suspectList == null ? 0 : suspectList.size();
-    }
-
     static class SuspectViewHolder extends RecyclerView.ViewHolder {
 
         ImageView photo;
@@ -118,7 +123,6 @@ public class SuspectAdapter
 
         public SuspectViewHolder(@NonNull View itemView) {
             super(itemView);
-
             photo = itemView.findViewById(R.id.suspectPhoto);
             name = itemView.findViewById(R.id.suspectName);
             status = itemView.findViewById(R.id.suspectStatus);

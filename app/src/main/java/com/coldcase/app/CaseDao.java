@@ -26,6 +26,10 @@ public interface CaseDao {
     @Query("SELECT * FROM cases WHERE id = :caseId LIMIT 1")
     Case getCaseById(int caseId);
 
+    @androidx.room.Transaction
+    @Query("SELECT * FROM cases WHERE id = :caseId LIMIT 1")
+    CaseRecord getFullCaseRecord(int caseId);
+
     @Query("SELECT COUNT(*) FROM cases")
     int getTotalCases();
 

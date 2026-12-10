@@ -1,87 +1,71 @@
 package com.coldcase.app;
+
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.TextView;
+import android.view.View;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+
+import com.coldcase.app.databinding.ActivityCasesBinding;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class CasesActivity extends BaseActivity {
 
-    private RecyclerView recyclerView;
-    private TextView emptyState;
+    private ActivityCasesBinding binding;
     private CaseAdapter adapter;
-
-    private final ExecutorService executor =
-            Executors.newSingleThreadExecutor();
+    private CaseViewModel caseViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_cases);
 
-        recyclerView = findViewById(R.id.casesRecyclerView);
-        emptyState = findViewById(R.id.emptyState);
+        binding = ActivityCasesBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        // ViewModel
+        caseViewModel = new ViewModelProvider(this).get(CaseViewModel.class);
 
-        adapter = new CaseAdapter(
-                new ArrayList<>(),
-                item -> {
-                    Intent intent = new Intent(
-                            CasesActivity.this,
-                            CaseDetailsActivity.class
-                    );
+        // RecyclerView
+        binding.casesRecyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-                    intent.putExtra("CASE_ID", item.getId());
-                    startActivity(intent);
-                }
-        );
-        recyclerView.setAdapter(adapter);
+        adapter = new CaseAdapter(this::openCaseDetails);
+        binding.casesRecyclerView.setAdapter(adapter);
 
-        findViewById(R.id.backButton).setOnClickListener(v -> finish());
-        findViewById(R.id.newCaseButton).setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    CasesActivity.this,
-                    NewCaseActivity.class
-            );
+        // Observe LiveData
+        caseViewModel.getCasesLiveData().observe(this, cases -> {
+            if (cases == null) {
+                cases = new ArrayList<>();
+            }
+
+            adapter.submitList(new ArrayList<>(cases));
+
+            boolean isEmpty = cases.isEmpty();
+            binding.emptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+            binding.casesRecyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        });
+
+        // Back button
+        binding.backButton.setOnClickListener(v -> finish());
+
+        // New case button
+        binding.newCaseButton.setOnClickListener(v -> {
+            Intent intent = new Intent(CasesActivity.this, NewCaseActivity.class);
             startActivity(intent);
         });
-        loadCases();
+    }
+
+    private void openCaseDetails(Case item) {
+        Intent intent = new Intent(CasesActivity.this, CaseDetailsActivity.class);
+        intent.putExtra("CASE_ID", item.getId());
+        startActivity(intent);
     }
 
     private void loadCases() {
-        executor.execute(() -> {
-            List<Case> cases =
-                    CaseDatabase.getDatabase(getApplicationContext())
-                            .caseDao()
-                            .getAllCases();
-
-            runOnUiThread(() -> {
-                adapter.setCases(cases);
-
-                if (cases.isEmpty()) {
-                    emptyState.setVisibility(TextView.VISIBLE);
-                    recyclerView.setVisibility(RecyclerView.GONE);
-                } else {
-                    emptyState.setVisibility(TextView.GONE);
-                    recyclerView.setVisibility(RecyclerView.VISIBLE);
-                }
-            });
-        });
+        caseViewModel.loadAllCases();
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
-    }
     @Override
     protected void onResume() {
         super.onResume();

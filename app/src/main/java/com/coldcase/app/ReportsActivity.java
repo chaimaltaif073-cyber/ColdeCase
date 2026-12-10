@@ -2,37 +2,34 @@ package com.coldcase.app;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.TextView;
+import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
+import com.coldcase.app.databinding.ActivityReportsBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-public class ReportsActivity extends AppCompatActivity {
+public class ReportsActivity extends BaseActivity {
+
+    private ActivityReportsBinding binding;
 
     private int caseId;
     private Case currentCase;
-
-    private TextView caseTitle;
-    private TextView emptyState;
-    private RecyclerView recyclerView;
-
     private ReportAdapter adapter;
 
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private ReportViewModel reportViewModel;
+    private CaseViewModel caseViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_reports);
+
+        binding = ActivityReportsBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
         caseId = getIntent().getIntExtra("CASE_ID", -1);
 
@@ -42,54 +39,48 @@ public class ReportsActivity extends AppCompatActivity {
             return;
         }
 
-        caseTitle = findViewById(R.id.reportsCaseTitle);
-        emptyState = findViewById(R.id.reportsEmptyState);
-        recyclerView = findViewById(R.id.reportsRecyclerView);
+        // ViewModels
+        reportViewModel = new ViewModelProvider(this).get(ReportViewModel.class);
+        caseViewModel = new ViewModelProvider(this).get(CaseViewModel.class);
 
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        // RecyclerView
+        binding.reportsRecyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        adapter = new ReportAdapter(
-                new ArrayList<>(),
-                this::showReportOptions
-        );
+        adapter = new ReportAdapter(this::showReportOptions);
+        binding.reportsRecyclerView.setAdapter(adapter);
 
-        recyclerView.setAdapter(adapter);
+        // Observe reports list
+        reportViewModel.getReportsListLiveData().observe(this, list -> {
+            if (list == null) {
+                list = new ArrayList<>();
+            }
 
-        findViewById(R.id.reportsBackButton).setOnClickListener(v -> finish());
-        findViewById(R.id.addReportButton).setOnClickListener(v -> openAddReport());
+            adapter.submitList(new ArrayList<>(list));
 
-        loadCaseDetails();
-        loadReports();
+            boolean isEmpty = list.isEmpty();
+
+            binding.reportsEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+            binding.reportsRecyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        });
+
+        // Observe case information
+        caseViewModel.getSingleCaseLiveData().observe(this, item -> {
+            if (item != null) {
+                currentCase = item;
+                binding.reportsCaseTitle.setText(item.getTitle());
+            }
+        });
+
+        // Buttons
+        binding.reportsBackButton.setOnClickListener(v -> finish());
+        binding.addReportButton.setOnClickListener(v -> openAddReport());
+
+        loadData();
     }
 
-    private void loadCaseDetails() {
-        executor.execute(() -> {
-            currentCase = CaseDatabase.getDatabase(getApplicationContext())
-                    .caseDao()
-                    .getCaseById(caseId);
-
-            runOnUiThread(() -> {
-                if (currentCase != null) {
-                    caseTitle.setText(currentCase.getTitle());
-                }
-            });
-        });
-    }
-
-    private void loadReports() {
-        executor.execute(() -> {
-            List<Report> list = CaseDatabase.getDatabase(getApplicationContext())
-                    .reportDao()
-                    .getReportsForCase(caseId);
-
-            runOnUiThread(() -> {
-                adapter.setReportList(list);
-
-                boolean isEmpty = list == null || list.isEmpty();
-                emptyState.setVisibility(isEmpty ? TextView.VISIBLE : TextView.GONE);
-                recyclerView.setVisibility(isEmpty ? RecyclerView.GONE : RecyclerView.VISIBLE);
-            });
-        });
+    private void loadData() {
+        caseViewModel.loadCaseById(caseId);
+        reportViewModel.loadReportsByCase(caseId);
     }
 
     private void openAddReport() {
@@ -101,6 +92,7 @@ public class ReportsActivity extends AppCompatActivity {
     private void showReportOptions(Report report) {
         String[] options = {
                 "View Full Report",
+                "Share Report Summary (ACTION_SEND)",
                 "Export PDF (Charts & Stats)",
                 "Edit Report",
                 "Delete Report"
@@ -112,13 +104,15 @@ public class ReportsActivity extends AppCompatActivity {
                     if (which == 0) {
                         showReportDetailsDialog(report);
                     } else if (which == 1) {
-                        exportPdfWithStats(report);
+                        shareReportSummary(report);
                     } else if (which == 2) {
+                        exportPdfWithStats(report);
+                    } else if (which == 3) {
                         Intent intent = new Intent(this, AddReportActivity.class);
                         intent.putExtra("CASE_ID", caseId);
                         intent.putExtra("REPORT_ID", report.getId());
                         startActivity(intent);
-                    } else if (which == 3) {
+                    } else if (which == 4) {
                         confirmDelete(report);
                     }
                 })
@@ -126,25 +120,52 @@ public class ReportsActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void showReportDetailsDialog(Report report) {
+    private void shareReportSummary(Report report) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Titre: ").append(report.getTitle()).append("\n");
-        sb.append("Enquêteur: ").append(report.getInvestigator()).append("\n");
+        sb.append("COLDCASE INVESTIGATION REPORT SUMMARY\n\n");
+        sb.append("Case: ").append(currentCase != null ? currentCase.getTitle() : "N/A").append("\n");
+        sb.append("Report: ").append(report.getTitle()).append("\n");
+        sb.append("Investigator: ").append(report.getInvestigator()).append("\n");
         sb.append("Type: ").append(report.getReportType()).append("\n");
         sb.append("Date: ").append(report.getDate()).append("\n");
-        sb.append("Statut: ").append(report.getStatus()).append("\n\n");
-        sb.append("RÉSUMÉ & DÉTAILS:\n").append(report.getContent());
+        sb.append("Status: ").append(report.getStatus()).append("\n\n");
+        sb.append("FINDINGS & CONTENT:\n").append(report.getContent());
+
+        // Implicit Intent DEMONSTRATION 1: ACTION_SEND (Share text summary via email / apps)
+        Intent sendIntent = new Intent();
+        sendIntent.setAction(Intent.ACTION_SEND);
+        sendIntent.putExtra(Intent.EXTRA_SUBJECT, "ColdCase Report: " + report.getTitle());
+        sendIntent.putExtra(Intent.EXTRA_TEXT, sb.toString());
+        sendIntent.setType("text/plain");
+
+        Intent shareIntent = Intent.createChooser(sendIntent, "Share Investigation Report");
+        try {
+            startActivity(shareIntent);
+        } catch (Exception e) {
+            Toast.makeText(this, "No sharing app available.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void showReportDetailsDialog(Report report) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Title: ").append(report.getTitle()).append("\n");
+        sb.append("Investigator: ").append(report.getInvestigator()).append("\n");
+        sb.append("Type: ").append(report.getReportType()).append("\n");
+        sb.append("Date: ").append(report.getDate()).append("\n");
+        sb.append("Status: ").append(report.getStatus()).append("\n\n");
+        sb.append("SUMMARY & FINDINGS:\n").append(report.getContent());
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle(report.getTitle())
                 .setMessage(sb.toString())
-                .setPositiveButton("Exporter PDF", (dialog, which) -> exportPdfWithStats(report))
-                .setNegativeButton("Fermer", null)
+                .setPositiveButton("Export PDF", (dialog, which) -> exportPdfWithStats(report))
+                .setNeutralButton("Share", (dialog, which) -> shareReportSummary(report))
+                .setNegativeButton("Close", null)
                 .show();
     }
 
     private void exportPdfWithStats(Report report) {
-        executor.execute(() -> {
+        new Thread(() -> {
             CaseDatabase db = CaseDatabase.getDatabase(getApplicationContext());
 
             int evidenceCount = db.evidenceDao().getEvidenceCount(caseId);
@@ -163,7 +184,7 @@ public class ReportsActivity extends AppCompatActivity {
                         taskCount
                 );
             });
-        });
+        }).start();
     }
 
     private void confirmDelete(Report report) {
@@ -172,15 +193,13 @@ public class ReportsActivity extends AppCompatActivity {
                 .setMessage("Do you really want to delete this report?")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (dialog, which) -> {
-                    executor.execute(() -> {
-                        CaseDatabase.getDatabase(getApplicationContext())
-                                .reportDao()
-                                .delete(report);
+                    reportViewModel.delete(report, () -> {
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
 
-                        runOnUiThread(() -> {
-                            Toast.makeText(this, "Report deleted.", Toast.LENGTH_SHORT).show();
-                            loadReports();
-                        });
+                        Toast.makeText(this, "Report deleted.", Toast.LENGTH_SHORT).show();
+                        loadData();
                     });
                 })
                 .show();
@@ -189,14 +208,9 @@ public class ReportsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (caseId != -1) {
-            loadReports();
-        }
-    }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
+        if (caseId != -1 && reportViewModel != null) {
+            loadData();
+        }
     }
 }

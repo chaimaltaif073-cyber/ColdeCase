@@ -9,11 +9,12 @@ import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.coldcase.app.databinding.ActivityFinalCrimeBoardBinding;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -22,21 +23,19 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-public class FinalCrimeBoardActivity extends AppCompatActivity {
+public class FinalCrimeBoardActivity extends BaseActivity {
 
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private ActivityFinalCrimeBoardBinding binding;
     private int caseId;
 
-    private FrameLayout corkboardSurface;
-    private FrameLayout cardsContainer;
-    private CrimeBoardThreadView threadView;
+    private BoardTaskViewModel boardTaskViewModel;
+    private BoardPhotoViewModel boardPhotoViewModel;
+
     private final List<View> cardViews = new ArrayList<>();
 
     private ScaleGestureDetector scaleGestureDetector;
-    private float currentScale = 0.65f; // Automatic initial zoom-out (camera view from a distance)
+    private float currentScale = 0.65f;
 
     private float dragStartRawX;
     private float dragStartRawY;
@@ -48,11 +47,16 @@ public class FinalCrimeBoardActivity extends AppCompatActivity {
     private static final int TASK_WIDTH_DP = 200;
     private static final int TASK_HEIGHT_DP = 180;
 
+    private List<BoardPhoto> currentPhotos;
+    private List<BoardTask> currentTasks;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-        setContentView(R.layout.activity_final_crime_board);
+
+        binding = ActivityFinalCrimeBoardBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
         caseId = getIntent().getIntExtra("CASE_ID", -1);
         if (caseId == -1) {
@@ -61,21 +65,29 @@ public class FinalCrimeBoardActivity extends AppCompatActivity {
             return;
         }
 
-        corkboardSurface = findViewById(R.id.corkboardSurface);
-        cardsContainer = findViewById(R.id.cardsContainer);
-        threadView = findViewById(R.id.threadView);
+        boardTaskViewModel = new ViewModelProvider(this).get(BoardTaskViewModel.class);
+        boardPhotoViewModel = new ViewModelProvider(this).get(BoardPhotoViewModel.class);
 
-        findViewById(R.id.finalBoardBackButton)
-                .setOnClickListener(v -> {
-                    saveAllCardPositions();
-                    finish();
-                });
+        binding.finalBoardBackButton.setOnClickListener(v -> {
+            saveAllCardPositions();
+            finish();
+        });
 
-        // Calculate initial zoom-out scale based on screen dimensions and board dimensions
-        corkboardSurface.post(this::calculateInitialScale);
-
+        binding.corkboardSurface.post(this::calculateInitialScale);
         setupZoom();
-        loadBoardData();
+
+        boardPhotoViewModel.getPhotosListLiveData().observe(this, photos -> {
+            currentPhotos = photos;
+            populateCorkboard(currentPhotos, currentTasks);
+        });
+
+        boardTaskViewModel.getTasksListLiveData().observe(this, tasks -> {
+            currentTasks = tasks;
+            populateCorkboard(currentPhotos, currentTasks);
+        });
+
+        boardPhotoViewModel.loadPhotosForCase(caseId);
+        boardTaskViewModel.loadTasksForCase(caseId);
     }
 
     private void calculateInitialScale() {
@@ -88,10 +100,10 @@ public class FinalCrimeBoardActivity extends AppCompatActivity {
         float scaleY = (float) screenHeight / boardHeight;
         currentScale = Math.max(0.5f, Math.min(Math.min(scaleX, scaleY) * 1.15f, 0.85f));
 
-        corkboardSurface.setScaleX(currentScale);
-        corkboardSurface.setScaleY(currentScale);
-        corkboardSurface.setPivotX(0f);
-        corkboardSurface.setPivotY(0f);
+        binding.corkboardSurface.setScaleX(currentScale);
+        binding.corkboardSurface.setScaleY(currentScale);
+        binding.corkboardSurface.setPivotX(0f);
+        binding.corkboardSurface.setPivotY(0f);
     }
 
     private void setupZoom() {
@@ -102,34 +114,21 @@ public class FinalCrimeBoardActivity extends AppCompatActivity {
                     public boolean onScale(ScaleGestureDetector detector) {
                         currentScale *= detector.getScaleFactor();
                         currentScale = Math.max(0.4f, Math.min(currentScale, 2.0f));
-                        corkboardSurface.setScaleX(currentScale);
-                        corkboardSurface.setScaleY(currentScale);
+                        binding.corkboardSurface.setScaleX(currentScale);
+                        binding.corkboardSurface.setScaleY(currentScale);
                         return true;
                     }
                 }
         );
 
-        corkboardSurface.setOnTouchListener((view, event) -> {
+        binding.corkboardSurface.setOnTouchListener((view, event) -> {
             scaleGestureDetector.onTouchEvent(event);
             return false;
         });
     }
 
-    private void loadBoardData() {
-        executor.execute(() -> {
-            CaseDatabase database = CaseDatabase.getDatabase(getApplicationContext());
-            List<BoardPhoto> photos = database.boardPhotoDao().getPhotosForCase(caseId);
-            List<BoardTask> tasks = database.boardTaskDao().getTasksForCase(caseId);
-
-            runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                populateCorkboard(photos, tasks);
-            });
-        });
-    }
-
     private void populateCorkboard(List<BoardPhoto> photos, List<BoardTask> tasks) {
-        cardsContainer.removeAllViews();
+        binding.cardsContainer.removeAllViews();
         cardViews.clear();
         LayoutInflater inflater = LayoutInflater.from(this);
 
@@ -138,7 +137,6 @@ public class FinalCrimeBoardActivity extends AppCompatActivity {
         if (tasks != null) allItems.addAll(tasks);
 
         if (allItems.isEmpty()) {
-            Toast.makeText(this, "No photos or tasks available on board.", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -172,46 +170,42 @@ public class FinalCrimeBoardActivity extends AppCompatActivity {
 
             if (isPhoto) {
                 BoardPhoto photo = (BoardPhoto) item;
-                card = inflater.inflate(R.layout.item_cork_photo, cardsContainer, false);
-
-                ImageView image = card.findViewById(R.id.finalPhotoImage);
-                TextView caption = card.findViewById(R.id.finalPhotoCaption);
-                TextView date = card.findViewById(R.id.finalPhotoDate);
+                com.coldcase.app.databinding.ItemCorkPhotoBinding photoBinding =
+                        com.coldcase.app.databinding.ItemCorkPhotoBinding.inflate(inflater, binding.cardsContainer, false);
+                card = photoBinding.getRoot();
 
                 String captionText = photo.getCaption();
                 if (captionText == null || captionText.trim().isEmpty()) {
                     captionText = "Evidence Photo";
                 }
-                caption.setText(captionText);
+                photoBinding.finalPhotoCaption.setText(captionText);
 
                 String dateText = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
                         .format(new Date(photo.getCreatedAt()));
-                date.setText("LOGGED: " + dateText);
+                photoBinding.finalPhotoDate.setText("LOGGED: " + dateText);
 
-                image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                photoBinding.finalPhotoImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
                 String path = photo.getImageUri();
                 if (path != null && new File(path).exists()) {
-                    image.setImageURI(Uri.fromFile(new File(path)));
+                    photoBinding.finalPhotoImage.setImageURI(Uri.fromFile(new File(path)));
                 } else {
-                    image.setImageDrawable(null);
+                    photoBinding.finalPhotoImage.setImageDrawable(null);
                 }
             } else {
                 BoardTask task = (BoardTask) item;
-                card = inflater.inflate(R.layout.item_cork_note, cardsContainer, false);
-
-                TextView title = card.findViewById(R.id.finalTaskTitle);
-                TextView description = card.findViewById(R.id.finalTaskDescription);
-                TextView status = card.findViewById(R.id.finalTaskStatus);
+                com.coldcase.app.databinding.ItemCorkNoteBinding noteBinding =
+                        com.coldcase.app.databinding.ItemCorkNoteBinding.inflate(inflater, binding.cardsContainer, false);
+                card = noteBinding.getRoot();
 
                 String taskTitle = task.getTitle();
-                title.setText(taskTitle == null || taskTitle.trim().isEmpty() ? "Untitled task" : taskTitle);
+                noteBinding.finalTaskTitle.setText(taskTitle == null || taskTitle.trim().isEmpty() ? "Untitled task" : taskTitle);
 
                 String taskDescription = task.getDescription();
-                description.setText(taskDescription == null ? "" : taskDescription);
+                noteBinding.finalTaskDescription.setText(taskDescription == null ? "" : taskDescription);
 
                 String taskStatus = task.getStatus();
                 if (taskStatus == null) taskStatus = "Pending";
-                status.setText(taskStatus.toUpperCase(Locale.ROOT));
+                noteBinding.finalTaskStatus.setText(taskStatus.toUpperCase(Locale.ROOT));
             }
 
             int width = dpToPx(isPhoto ? PHOTO_WIDTH_DP : TASK_WIDTH_DP);
@@ -227,13 +221,13 @@ public class FinalCrimeBoardActivity extends AppCompatActivity {
 
             card.setTag(item);
             setupCardDragging(card, item);
-            cardsContainer.addView(card);
+            binding.cardsContainer.addView(card);
             cardViews.add(card);
         }
 
-        cardsContainer.setMinimumWidth(dpToPx(2600));
-        cardsContainer.setMinimumHeight(dpToPx(1600));
-        cardsContainer.post(this::updateThreads);
+        binding.cardsContainer.setMinimumWidth(dpToPx(2600));
+        binding.cardsContainer.setMinimumHeight(dpToPx(1600));
+        binding.cardsContainer.post(this::updateThreads);
     }
 
     private void setupCardDragging(View card, Object item) {
@@ -273,55 +267,28 @@ public class FinalCrimeBoardActivity extends AppCompatActivity {
     }
 
     private void saveItemPosition(Object item, float x, float y) {
-        executor.execute(() -> {
-            CaseDatabase database = CaseDatabase.getDatabase(getApplicationContext());
-            if (item instanceof BoardPhoto) {
-                BoardPhoto photo = (BoardPhoto) item;
-                photo.setPositionX(x);
-                photo.setPositionY(y);
-                database.boardPhotoDao().update(photo);
-            } else if (item instanceof BoardTask) {
-                BoardTask task = (BoardTask) item;
-                task.setPositionX(x);
-                task.setPositionY(y);
-                database.boardTaskDao().update(task);
-            }
-        });
+        if (item instanceof BoardPhoto) {
+            BoardPhoto photo = (BoardPhoto) item;
+            photo.setPositionX(x);
+            photo.setPositionY(y);
+            boardPhotoViewModel.update(photo, null);
+        } else if (item instanceof BoardTask) {
+            BoardTask task = (BoardTask) item;
+            task.setPositionX(x);
+            task.setPositionY(y);
+            boardTaskViewModel.update(task, null);
+        }
     }
 
     private void saveAllCardPositions() {
         if (cardViews.isEmpty()) return;
-        List<Object> itemsToUpdate = new ArrayList<>();
         for (View card : cardViews) {
             Object item = card.getTag();
             if (item != null) {
                 float currentX = card.getX();
                 float currentY = card.getY();
-                if (item instanceof BoardPhoto) {
-                    BoardPhoto photo = (BoardPhoto) item;
-                    photo.setPositionX(currentX);
-                    photo.setPositionY(currentY);
-                    itemsToUpdate.add(photo);
-                } else if (item instanceof BoardTask) {
-                    BoardTask task = (BoardTask) item;
-                    task.setPositionX(currentX);
-                    task.setPositionY(currentY);
-                    itemsToUpdate.add(task);
-                }
+                saveItemPosition(item, currentX, currentY);
             }
-        }
-
-        if (!itemsToUpdate.isEmpty()) {
-            executor.execute(() -> {
-                CaseDatabase database = CaseDatabase.getDatabase(getApplicationContext());
-                for (Object item : itemsToUpdate) {
-                    if (item instanceof BoardPhoto) {
-                        database.boardPhotoDao().update((BoardPhoto) item);
-                    } else if (item instanceof BoardTask) {
-                        database.boardTaskDao().update((BoardTask) item);
-                    }
-                }
-            });
         }
     }
 
@@ -332,7 +299,7 @@ public class FinalCrimeBoardActivity extends AppCompatActivity {
     }
 
     private void updateThreads() {
-        if (cardViews.isEmpty() || threadView == null) return;
+        if (cardViews.isEmpty() || binding.threadView == null) return;
 
         List<CrimeBoardThreadView.ThreadConnection> connections = new ArrayList<>();
         for (int i = 0; i < cardViews.size(); i++) {
@@ -346,23 +313,17 @@ public class FinalCrimeBoardActivity extends AppCompatActivity {
                 float y2 = second.getY() + dpToPx(11f);
 
                 if (Math.abs(i - j) <= 2) {
-                    int threadType = (i + j) % 3; // 0: red, 1: cyan, 2: purple
+                    int threadType = (i + j) % 3;
                     connections.add(new CrimeBoardThreadView.ThreadConnection(x1, y1, x2, y2, threadType));
                 }
             }
         }
 
-        threadView.setConnections(connections);
-        threadView.invalidate();
+        binding.threadView.setConnections(connections);
+        binding.threadView.invalidate();
     }
 
     private int dpToPx(float dp) {
         return Math.round(dp * getResources().getDisplayMetrics().density);
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        executor.shutdown();
     }
 }
